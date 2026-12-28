@@ -8,7 +8,9 @@ Das Programm läuft vollständig im Browser. Tabellen und Vorlagen verlassen dei
 
 ## Ausprobieren
 
-Eine gehostete Version gibt es noch nicht. Mit [Node.js](https://nodejs.org) ab Version 22.12:
+Öffne **<https://apramhaas.github.io/Rowdini/>**. Auch dort bleiben deine Daten im Browser.
+
+Selbst starten mit [Node.js](https://nodejs.org) ab Version 22.12:
 
     npm install
     npm run dev
