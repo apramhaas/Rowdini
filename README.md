@@ -19,7 +19,9 @@ English and German. ([Deutsche Kurzfassung](README.de.md))
 
 ## Try it
 
-There is no hosted version yet. With [Node.js](https://nodejs.org) 22.12 or newer:
+Open **<https://apramhaas.github.io/Rowdini/>**. Your data stays in your browser there, too.
+
+To run it yourself with [Node.js](https://nodejs.org) 22.12 or newer:
 
     npm install
     npm run dev
@@ -37,6 +39,8 @@ Writing directly to a folder needs Chrome or Edge. Other browsers download the f
 
     npm test           # tests
     npm run build      # type check and build
+
+Every push to `main` that passes the tests is deployed to GitHub Pages.
 
 | Path | Content |
 | --- | --- |
