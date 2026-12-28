@@ -1,0 +1,101 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the tutorial files in examples/de match the tutorial 1`] = `
+"# Teilnehmer anlegen
+ADD USER number="492214710100" name="Anna Albrecht"
+	extension="100"
+ADD MEMBER number="492214710100" group=1
+ADD USER number="492214710101" name="Bernd Brandt"
+	extension="101"
+# Bernd Brandt ist in keiner Gruppe
+ADD USER number="492214710102" name="Carla Conrad"
+	extension="102"
+ADD MEMBER number="492214710102" group=2
+ADD USER number="492214710103" name="Deniz Demir"
+	extension="103"
+ADD MEMBER number="492214710103" group=1
+ADD USER number="492214710104" name="Emma Ebert"
+	extension="104"
+# Emma Ebert ist in keiner Gruppe
+ADD USER number="492214710105" name="Florian Fischer"
+	extension="105"
+ADD MEMBER number="492214710105" group=2
+ADD USER number="492214710106" name="Greta Graf"
+	extension="106"
+ADD MEMBER number="492214710106" group=1
+ADD USER number="492214710107" name="Hakan Weber"
+	extension="107"
+# Hakan Weber ist in keiner Gruppe
+ADD USER number="492214710108" name="Ines Ihle"
+	extension="108"
+ADD MEMBER number="492214710108" group=2
+ADD USER number="492214710109" name="Jonas Kaiser"
+	extension="109"
+ADD MEMBER number="492214710109" group=1
+ADD USER number="492214710110" name="Klara Lorenz"
+	extension="110"
+# Klara Lorenz ist in keiner Gruppe
+ADD USER number="492214710111" name="Lukas Moser"
+	extension="111"
+ADD MEMBER number="492214710111" group=2
+"
+`;
+
+exports[`the tutorial files in examples/de match the tutorial 2`] = `
+"# Telefone am Standort Nord
+ADD PHONE number="492214710100" type="Tischtelefon"
+ADD PHONE number="492214710103" type="Tischtelefon"
+ADD PHONE number="492214710106" type="Softphone"
+ADD PHONE number="492214710109" type="Tischtelefon"
+"
+`;
+
+exports[`the tutorial files in examples/en match the tutorial 1`] = `
+"# Create subscribers
+ADD USER number="492214710100" name="Anna Albrecht"
+	extension="100"
+ADD MEMBER number="492214710100" group=1
+ADD USER number="492214710101" name="Bernd Brandt"
+	extension="101"
+# Bernd Brandt is not in any group
+ADD USER number="492214710102" name="Carla Conrad"
+	extension="102"
+ADD MEMBER number="492214710102" group=2
+ADD USER number="492214710103" name="Deniz Demir"
+	extension="103"
+ADD MEMBER number="492214710103" group=1
+ADD USER number="492214710104" name="Emma Ebert"
+	extension="104"
+# Emma Ebert is not in any group
+ADD USER number="492214710105" name="Florian Fischer"
+	extension="105"
+ADD MEMBER number="492214710105" group=2
+ADD USER number="492214710106" name="Greta Graf"
+	extension="106"
+ADD MEMBER number="492214710106" group=1
+ADD USER number="492214710107" name="Hakan Weber"
+	extension="107"
+# Hakan Weber is not in any group
+ADD USER number="492214710108" name="Ines Ihle"
+	extension="108"
+ADD MEMBER number="492214710108" group=2
+ADD USER number="492214710109" name="Jonas Kaiser"
+	extension="109"
+ADD MEMBER number="492214710109" group=1
+ADD USER number="492214710110" name="Klara Lorenz"
+	extension="110"
+# Klara Lorenz is not in any group
+ADD USER number="492214710111" name="Lukas Moser"
+	extension="111"
+ADD MEMBER number="492214710111" group=2
+"
+`;
+
+exports[`the tutorial files in examples/en match the tutorial 2`] = `
+"# Phones at site North
+ADD PHONE number="492214710100" type="Deskphone"
+ADD PHONE number="492214710103" type="Deskphone"
+ADD PHONE number="492214710106" type="Softphone"
+ADD PHONE number="492214710109" type="Deskphone"
+"
+`;

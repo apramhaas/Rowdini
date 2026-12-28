@@ -1,0 +1,85 @@
+{
+  "format": "rowdini-rule-sets",
+  "version": 1,
+  "ruleSets": [
+    {
+      "name": "Teilnehmer",
+      "columns": [
+        {
+          "name": "Rufnummer",
+          "rules": [
+            {
+              "type": "required",
+              "severity": "error"
+            },
+            {
+              "type": "format",
+              "severity": "error",
+              "format": "e164",
+              "plus": "forbidden",
+              "message": "Bitte ohne Plus und ohne Leerzeichen eingeben, zum Beispiel 492214710100"
+            },
+            {
+              "type": "unique",
+              "severity": "error"
+            }
+          ]
+        },
+        {
+          "name": "Nachname",
+          "rules": [
+            {
+              "type": "required",
+              "severity": "warning"
+            },
+            {
+              "type": "forbidden",
+              "severity": "warning",
+              "chars": "\";"
+            },
+            {
+              "type": "length",
+              "severity": "warning",
+              "max": 20
+            }
+          ]
+        },
+        {
+          "name": "Geraet",
+          "rules": [
+            {
+              "type": "values",
+              "severity": "warning",
+              "values": [
+                "Tischtelefon",
+                "Softphone",
+                "Fax"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Standort",
+          "rules": [
+            {
+              "type": "required",
+              "severity": "error"
+            }
+          ]
+        },
+        {
+          "name": "Gruppe",
+          "rules": [
+            {
+              "type": "characters",
+              "severity": "error",
+              "allow": [
+                "digits"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

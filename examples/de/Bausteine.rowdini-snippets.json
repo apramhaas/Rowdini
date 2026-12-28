@@ -1,0 +1,26 @@
+{
+  "format": "rowdini-snippets",
+  "version": 1,
+  "snippets": [
+    {
+      "name": "Kopf",
+      "type": "simple",
+      "text": "# Teilnehmer anlegen"
+    },
+    {
+      "name": "Teilnehmer",
+      "type": "repeated",
+      "text": "// Ein Eintrag pro Tabellenzeile\nADD USER number=\"%Rufnummer%\" name=\"%Vorname% %Nachname%\"\n\textension=\"%Rufnummer[$-2,$]%\" // die letzten drei Ziffern\n/IF %Gruppe% > 0\nADD MEMBER number=\"%Rufnummer%\" group=%Gruppe%\n/ELSE\n# %Vorname% %Nachname% ist in keiner Gruppe\n/FI"
+    },
+    {
+      "name": "Standort-Kopf",
+      "type": "serial",
+      "text": "# Telefone am Standort %Standort%"
+    },
+    {
+      "name": "Telefon",
+      "type": "repeated",
+      "text": "/IF %Geraet% == \"Fax\"\n# %Rufnummer% braucht kein Telefon\n/ELSE\nADD PHONE number=\"%Rufnummer%\" type=\"%Geraet%\"\n/FI"
+    }
+  ]
+}
