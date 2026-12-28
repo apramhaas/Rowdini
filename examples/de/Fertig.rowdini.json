@@ -1,0 +1,225 @@
+{
+  "format": "rowdini-project",
+  "version": 1,
+  "name": "Teilnehmer anlegen",
+  "marker": "%",
+  "table": {
+    "columns": [
+      {
+        "name": "Rufnummer",
+        "rules": [
+          {
+            "type": "required",
+            "severity": "error"
+          },
+          {
+            "type": "format",
+            "severity": "error",
+            "format": "e164",
+            "plus": "forbidden",
+            "message": "Bitte ohne Plus und ohne Leerzeichen eingeben, zum Beispiel 492214710100"
+          },
+          {
+            "type": "unique",
+            "severity": "error"
+          }
+        ]
+      },
+      {
+        "name": "Vorname",
+        "rules": []
+      },
+      {
+        "name": "Nachname",
+        "rules": [
+          {
+            "type": "required",
+            "severity": "warning"
+          },
+          {
+            "type": "forbidden",
+            "severity": "warning",
+            "chars": "\";"
+          },
+          {
+            "type": "length",
+            "severity": "warning",
+            "max": 20
+          }
+        ]
+      },
+      {
+        "name": "Geraet",
+        "rules": [
+          {
+            "type": "values",
+            "severity": "warning",
+            "values": [
+              "Tischtelefon",
+              "Softphone",
+              "Fax"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Standort",
+        "rules": [
+          {
+            "type": "required",
+            "severity": "error"
+          }
+        ]
+      },
+      {
+        "name": "Gruppe",
+        "rules": [
+          {
+            "type": "characters",
+            "severity": "error",
+            "allow": [
+              "digits"
+            ]
+          }
+        ]
+      }
+    ],
+    "rows": [
+      [
+        "492214710100",
+        "Anna",
+        "Albrecht",
+        "Tischtelefon",
+        "Nord",
+        "1"
+      ],
+      [
+        "492214710101",
+        "Bernd",
+        "Brandt",
+        "Softphone",
+        "Sued",
+        ""
+      ],
+      [
+        "492214710102",
+        "Carla",
+        "Conrad",
+        "Tischtelefon",
+        "West",
+        "2"
+      ],
+      [
+        "492214710103",
+        "Deniz",
+        "Demir",
+        "Tischtelefon",
+        "Nord",
+        "1"
+      ],
+      [
+        "492214710104",
+        "Emma",
+        "Ebert",
+        "Fax",
+        "Sued",
+        ""
+      ],
+      [
+        "492214710105",
+        "Florian",
+        "Fischer",
+        "Tischtelefon",
+        "West",
+        "2"
+      ],
+      [
+        "492214710106",
+        "Greta",
+        "Graf",
+        "Softphone",
+        "Nord",
+        "1"
+      ],
+      [
+        "492214710107",
+        "Hakan",
+        "Weber",
+        "Tischtelefon",
+        "Sued",
+        ""
+      ],
+      [
+        "492214710108",
+        "Ines",
+        "Ihle",
+        "Tischtelefon",
+        "West",
+        "2"
+      ],
+      [
+        "492214710109",
+        "Jonas",
+        "Kaiser",
+        "Tischtelefon",
+        "Nord",
+        "1"
+      ],
+      [
+        "492214710110",
+        "Klara",
+        "Lorenz",
+        "Softphone",
+        "Sued",
+        ""
+      ],
+      [
+        "492214710111",
+        "Lukas",
+        "Moser",
+        "Tischtelefon",
+        "West",
+        "2"
+      ]
+    ]
+  },
+  "outputs": [
+    {
+      "type": "file",
+      "fileName": "Teilnehmer.txt",
+      "encoding": "utf-8",
+      "lineEnding": "lf",
+      "blocks": [
+        {
+          "type": "simple",
+          "name": "Kopf",
+          "text": "# Teilnehmer anlegen"
+        },
+        {
+          "type": "repeated",
+          "name": "Teilnehmer",
+          "text": "// Ein Eintrag pro Tabellenzeile\nADD USER number=\"%Rufnummer%\" name=\"%Vorname% %Nachname%\"\n\textension=\"%Rufnummer[$-2,$]%\" // die letzten drei Ziffern\n/IF %Gruppe% > 0\nADD MEMBER number=\"%Rufnummer%\" group=%Gruppe%\n/ELSE\n# %Vorname% %Nachname% ist in keiner Gruppe\n/FI"
+        }
+      ]
+    },
+    {
+      "type": "serial",
+      "fileName": "Telefone-%Standort%.txt",
+      "groupBy": "Standort",
+      "encoding": "utf-8",
+      "lineEnding": "lf",
+      "blocks": [
+        {
+          "type": "serial",
+          "name": "Standort-Kopf",
+          "text": "# Telefone am Standort %Standort%"
+        },
+        {
+          "type": "repeated",
+          "name": "Telefon",
+          "text": "/IF %Geraet% == \"Fax\"\n# %Rufnummer% braucht kein Telefon\n/ELSE\nADD PHONE number=\"%Rufnummer%\" type=\"%Geraet%\"\n/FI"
+        }
+      ]
+    }
+  ]
+}

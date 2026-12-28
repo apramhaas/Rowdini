@@ -1,0 +1,217 @@
+import { language, tr } from '../i18n';
+import { defineCustomElements } from '@revolist/revogrid/loader';
+import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react';
+import type { Column, Row } from '../core/model';
+import type { Validation } from '../core/rules';
+import { parseClipboard, type SortKey } from '../core/table';
+
+defineCustomElements();
+
+export interface CellChange {
+  rowId: string;
+  columnId: string;
+  value: string;
+}
+
+export interface Selection {
+  /** Position among the shown rows and columns, both ends included. */
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+}
+
+export interface GridHandle {
+  focusCell: (row: number, column: number) => void;
+  selection: () => Promise<Selection | null>;
+}
+
+interface Props {
+  ref: Ref<GridHandle>;
+  columns: Column[];
+  rows: Row[];
+  /** Row numbers to show, if the table is filtered. */
+  numbers?: number[];
+  validation: Validation;
+  sort: SortKey[];
+  dark: boolean;
+  onEdit: (changes: CellChange[]) => void;
+  onPaste: (data: string[][], at: Selection) => void;
+  onSort: (columnId: string, add: boolean) => void;
+  onFocus: (row: number, column: number) => void;
+  onMenu: (menu: { x: number; y: number; row?: number; column?: number }) => void;
+}
+
+type Model = Record<string, string>;
+
+export function Grid(props: Props) {
+  const { columns, rows, numbers, validation, sort, dark } = props;
+  const host = useRef<HTMLDivElement>(null);
+  const grid = useRef<HTMLRevoGridElement>(null);
+  const latest = useRef(props);
+  latest.current = props;
+  const models = useRef(new WeakMap<Row, Model>());
+
+  const source = useMemo(
+    () =>
+      rows.map((row) => {
+        let model = models.current.get(row);
+        if (!model) models.current.set(row, (model = { ...row.cells, __id: row.id }));
+        return model;
+      }),
+    [rows],
+  );
+
+  const selection = async (): Promise<Selection | null> => {
+    const range = await grid.current?.getSelectedRange();
+    if (range) return { top: range.y, bottom: range.y1, left: range.x, right: range.x1 };
+    const cell = (await grid.current?.getFocused())?.cell;
+    return cell ? { top: cell.y, bottom: cell.y, left: cell.x, right: cell.x } : null;
+  };
+
+  useImperativeHandle(props.ref, () => ({
+    selection,
+    focusCell: async (row, column) => {
+      const element = grid.current;
+      if (!element) return;
+      await element.scrollToRow(Math.max(0, row - 3));
+      await element.scrollToColumnIndex(column);
+      await element.setCellsFocus({ x: column, y: row }, { x: column, y: row });
+    },
+  }));
+
+  useEffect(() => {
+    const element = document.createElement('revo-grid');
+    Object.assign(element, { range: true, resize: true, useClipboard: { rangeFill: true }, rowSize: 28, colSize: 150 });
+    grid.current = element;
+    const dom: HTMLElement = element;
+    host.current!.append(element);
+
+    const on = (type: string, handler: (event: CustomEvent) => void) =>
+      element.addEventListener(type, handler as EventListener);
+
+    on('beforeedit', (event) => {
+      event.preventDefault();
+      const { model, prop, val } = event.detail;
+      latest.current.onEdit([{ rowId: model.__id, columnId: String(prop), value: String(val ?? '') }]);
+    });
+    on('beforerangeedit', (event) => {
+      event.preventDefault();
+      const changes: CellChange[] = [];
+      for (const [index, cells] of Object.entries(event.detail.data as Record<string, Model>)) {
+        const row = latest.current.rows[Number(index)];
+        if (!row) continue;
+        for (const [columnId, value] of Object.entries(cells))
+          if (columnId !== '__id') changes.push({ rowId: row.id, columnId, value: String(value ?? '') });
+      }
+      latest.current.onEdit(changes);
+    });
+    on('beforepasteapply', async (event) => {
+      event.preventDefault();
+      event.detail.event.preventDefault();
+      const data = parseClipboard(event.detail.dataText);
+      const at = await selection();
+      if (data.length && at) latest.current.onPaste(data, at);
+    });
+    on('afterfocus', (event) => {
+      latest.current.onFocus(event.detail.rowIndex, event.detail.colIndex);
+    });
+
+    const position = (target: EventTarget | null) => {
+      const cell = (target as Element | null)?.closest<HTMLElement>('.rgCell, .rgHeaderCell');
+      if (!cell) return null;
+      const isHeader = cell.classList.contains('rgHeaderCell');
+      const isRowNumber = !!cell.closest('.rowHeaders');
+      return {
+        isHeader,
+        isRowNumber,
+        row: isHeader ? undefined : Number(cell.dataset.rgrow),
+        column: isRowNumber ? undefined : Number(cell.dataset.rgcol),
+      };
+    };
+    dom.addEventListener('click', (event) => {
+      const target = event.target as Element;
+      const at = position(target);
+      if (!at) return;
+      if (at.isRowNumber && at.row !== undefined) {
+        element.setCellsFocus({ x: 0, y: at.row }, { x: latest.current.columns.length - 1, y: at.row });
+      } else if (at.isHeader && at.column !== undefined) {
+        if (target.closest('.column-menu')) {
+          const box = target.closest('.column-menu')!.getBoundingClientRect();
+          event.stopPropagation();
+          latest.current.onMenu({ x: box.left, y: box.bottom + 4, column: at.column });
+        } else if (!target.closest('.resizable')) {
+          latest.current.onSort(latest.current.columns[at.column].id, event.shiftKey);
+        }
+      }
+    });
+    dom.addEventListener('contextmenu', async (event) => {
+      const at = position(event.target);
+      if (!at) return;
+      event.preventDefault();
+      const { clientX: x, clientY: y } = event;
+      if (at.row !== undefined) {
+        const current = await selection();
+        const inside =
+          current && at.row >= current.top && at.row <= current.bottom &&
+          (at.column === undefined || (at.column >= current.left && at.column <= current.right));
+        if (!inside) {
+          const from = at.column ?? 0;
+          const to = at.column ?? latest.current.columns.length - 1;
+          await element.setCellsFocus({ x: from, y: at.row }, { x: to, y: at.row });
+        }
+      }
+      latest.current.onMenu({ x, y, row: at.row, column: at.column });
+    });
+    return () => element.remove();
+  }, []);
+
+  useEffect(() => {
+    grid.current!.theme = dark ? 'darkCompact' : 'compact';
+  }, [dark]);
+
+  useEffect(() => {
+    const element = grid.current!;
+    const widths = new Map(
+      (Array.isArray(element.columns) ? element.columns : []).map((c) => [(c as { prop?: string }).prop, (c as { size?: number }).size]),
+    );
+    element.columns = columns.map((column) => ({
+      prop: column.id,
+      name: column.name,
+      size: widths.get(column.id) ?? Math.max(150, Math.min(260, column.name.length * 9 + 90)),
+      columnTemplate: (h: (tag: string, props: object, children?: unknown) => unknown) => {
+        const key = sort.findIndex((k) => k.columnId === column.id);
+        const arrow = key < 0 ? '' : `${sort[key].direction === 'asc' ? '▲' : '▼'}${sort.length > 1 ? key + 1 : ''}`;
+        return h('div', { class: 'column-head' }, [
+          h('span', { class: 'column-name' }, column.name),
+          h('span', { class: 'column-sort' }, arrow),
+          column.rules.length ? h('span', { class: 'column-rules', title: tr('{n} Regeln', { n: column.rules.length }) }, String(column.rules.length)) : null,
+          h('button', { class: 'column-menu', type: 'button', tabindex: '-1', 'aria-label': tr('Menü für {name}', { name: column.name }) }, '⋯'),
+        ]);
+      },
+      cellProperties: ({ model }: { model: Model }) => {
+        const issues = latest.current.validation.byCell.get(model.__id)?.get(column.id);
+        if (!issues) return {};
+        const severity = issues.some((issue) => issue.severity === 'error') ? 'cell-error' : 'cell-warning';
+        return { class: { [severity]: true }, title: issues.map((issue) => issue.message).join('\n') };
+      },
+    })) as unknown as HTMLRevoGridElement['columns'];
+  }, [columns, sort, language()]);
+
+  useEffect(() => {
+    grid.current!.rowHeaders = {
+      size: 52,
+      cellTemplate: (_h: unknown, { rowIndex }: { rowIndex: number }) => String(numbers ? (numbers[rowIndex] ?? '') : rowIndex + 1),
+    } as unknown as HTMLRevoGridElement['rowHeaders'];
+  }, [numbers]);
+
+  useEffect(() => {
+    grid.current!.source = source;
+  }, [source]);
+
+  useEffect(() => {
+    grid.current?.refresh?.('all');
+  }, [validation]);
+
+  return <div className="grid-host" ref={host} />;
+}

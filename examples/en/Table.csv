@@ -1,0 +1,13 @@
+﻿Number;FirstName;LastName;Device;Site;Group
+492214710100;Anna;Albrecht;Deskphone;North;1
+492214710101;Bernd;Brandt;Softphone;South;
++49 221 4710102;Carla;Conrad;Deskphone;West;2
+492214710103;Deniz;Demir;Deskphone;North;1
+492214710104;Emma;Ebert;Fax;South;
+492214710104;Florian;Fischer;Deskphone;West;2
+492214710106;Greta;Graf;Softphone;North;1
+492214710107;Hakan;"Weber; Sales";Deskphone;South;
+492214710108;"Ines ";Ihle;Deskphone;West;2
+492214710109;Jonas;Kaiser;Deskphone;North;two
+492214710110;Klara;Lorenz;Softphone;South;
+492214710111;Lukas;Moser;Desk;West;2

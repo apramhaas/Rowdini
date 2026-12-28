@@ -1,0 +1,26 @@
+{
+  "format": "rowdini-snippets",
+  "version": 1,
+  "snippets": [
+    {
+      "name": "Header",
+      "type": "simple",
+      "text": "# Create subscribers"
+    },
+    {
+      "name": "Subscriber",
+      "type": "repeated",
+      "text": "// One entry per table row\nADD USER number=\"%Number%\" name=\"%FirstName% %LastName%\"\n\textension=\"%Number[$-2,$]%\" // the last three digits\n/IF %Group% > 0\nADD MEMBER number=\"%Number%\" group=%Group%\n/ELSE\n# %FirstName% %LastName% is not in any group\n/FI"
+    },
+    {
+      "name": "Site header",
+      "type": "serial",
+      "text": "# Phones at site %Site%"
+    },
+    {
+      "name": "Phone",
+      "type": "repeated",
+      "text": "/IF %Device% == \"Fax\"\n# %Number% needs no phone\n/ELSE\nADD PHONE number=\"%Number%\" type=\"%Device%\"\n/FI"
+    }
+  ]
+}

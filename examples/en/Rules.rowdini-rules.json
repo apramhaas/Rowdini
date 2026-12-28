@@ -1,0 +1,85 @@
+{
+  "format": "rowdini-rule-sets",
+  "version": 1,
+  "ruleSets": [
+    {
+      "name": "Subscribers",
+      "columns": [
+        {
+          "name": "Number",
+          "rules": [
+            {
+              "type": "required",
+              "severity": "error"
+            },
+            {
+              "type": "format",
+              "severity": "error",
+              "format": "e164",
+              "plus": "forbidden",
+              "message": "Enter the number without plus and spaces, for example 492214710100"
+            },
+            {
+              "type": "unique",
+              "severity": "error"
+            }
+          ]
+        },
+        {
+          "name": "LastName",
+          "rules": [
+            {
+              "type": "required",
+              "severity": "warning"
+            },
+            {
+              "type": "forbidden",
+              "severity": "warning",
+              "chars": "\";"
+            },
+            {
+              "type": "length",
+              "severity": "warning",
+              "max": 20
+            }
+          ]
+        },
+        {
+          "name": "Device",
+          "rules": [
+            {
+              "type": "values",
+              "severity": "warning",
+              "values": [
+                "Deskphone",
+                "Softphone",
+                "Fax"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Site",
+          "rules": [
+            {
+              "type": "required",
+              "severity": "error"
+            }
+          ]
+        },
+        {
+          "name": "Group",
+          "rules": [
+            {
+              "type": "characters",
+              "severity": "error",
+              "allow": [
+                "digits"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
