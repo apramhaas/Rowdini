@@ -35,7 +35,6 @@ interface ListWindowProps<T> {
   id: string;
   label: string;
   title: string;
-  start: { x: number; y: number };
   entries: T[];
   empty: string;
   details: (entry: T) => ReactNode;
@@ -73,7 +72,7 @@ function ListWindow<T extends { id: string; name: string }>(props: ListWindowPro
 
   return (
     <FloatingWindow
-      label={label} storageKey={`${APP_ID}-${id}-window`} start={{ ...props.start, width: 440, height: 320 }}
+      label={label} storageKey={`${APP_ID}-${id}-window`} size={{ width: 440, height: 320 }}
       title={<strong className="window-title">{props.title}</strong>} onClose={props.onClose}
     >
       <div className="library">
@@ -124,8 +123,6 @@ export function SnippetsWindow({ snippets, target, onInsert, ...rest }: Snippets
     <ListWindow
       {...rest} id="snippets" label={tr('Bausteine')} entries={snippets}
       title={target ? tr('Bausteine, Einfügen in {file}', { file: target }) : tr('Bausteine')}
-      // Over the preview, so that the template stays visible.
-      start={{ x: innerWidth - 460, y: innerHeight - 370 }}
       empty={tr('Noch keine Bausteine.')} action={tr('Einfügen')} onAction={onInsert}
       details={(s) => <><small>{{ simple: tr('einmal'), repeated: tr('je Zeile'), serial: tr('je Datei') }[s.type]}</small><code>{s.text}</code></>}
       nameLabel={tr('Name des Bausteins')} saveLabel={tr('Aktuellen Block speichern')}
@@ -147,8 +144,6 @@ export function RuleSetsWindow({ ruleSets, onApply, ...rest }: RuleSetsProps) {
   return (
     <ListWindow
       {...rest} id="rule-sets" label={tr('Regelsätze')} title={tr('Regelsätze')} entries={ruleSets}
-      // Left of the rules window.
-      start={{ x: innerWidth - 840, y: 92 }}
       empty={tr('Noch keine Regelsätze.')} action={tr('Anwenden')} onAction={onApply}
       details={(s) => <code>{s.columns.map((c) => c.name).join(', ')}</code>}
       nameLabel={tr('Name des Regelsatzes')} saveLabel={tr('Aktuelle Regeln speichern')}
