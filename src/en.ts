@@ -114,6 +114,8 @@ export const EN: Record<string, string> = {
   '{n} Warnungen': '{n} warnings',
   'Nächstes Problem (F8)': 'Next problem (F8)',
   'Nur Zeilen mit Problemen': 'Only rows with problems',
+  'Version {version}': 'Version {version}',
+  'Softwarestand {commit}': 'Build {commit}',
   '{n} Zeilen importiert': '{n} rows imported',
 
   // Rules window

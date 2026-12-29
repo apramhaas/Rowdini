@@ -42,6 +42,10 @@ Writing directly to a folder needs Chrome or Edge. Other browsers download the f
 
 Every push to `main` that passes the tests is deployed to GitHub Pages.
 
+The version in `package.json` is shown in the status bar; pointing at it shows the commit of the build. Raise it in the
+pull request that brings the change, with `npm version <patch|minor|major> --no-git-tag-version`: `patch` for fixes,
+`minor` for new features, `major` when existing files or templates no longer work as before.
+
 | Path | Content |
 | --- | --- |
 | `src/core` | Template language, rules, import, file formats, output. Independent of the user interface |

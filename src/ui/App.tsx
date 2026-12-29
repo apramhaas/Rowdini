@@ -1,5 +1,6 @@
 import { APP_ID, APP_NAME, EXTENSIONS } from '../app';
 import { formatNumber, language, tr } from '../i18n';
+import { APP_COMMIT, APP_VERSION } from '../version';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { applyRuleSet, mergeByName, ruleSetOf, type RuleSet, type Snippet } from '../core/library';
 import { generate, templateProblems, type Generated } from '../core/generate';
@@ -614,6 +615,7 @@ export function App() {
         <button type="button" aria-pressed={onlyProblems} onClick={toggleFilter} disabled={!onlyProblems && !validation.issues.length}>{tr('Nur Zeilen mit Problemen')}</button>
         <span className="spacer" />
         <span role="status" className="notice">{notice}</span>
+        <span className="version" title={APP_COMMIT && tr('Softwarestand {commit}', { commit: APP_COMMIT })}>{tr('Version {version}', { version: APP_VERSION })}</span>
       </footer>
 
       {rulesFor && (
