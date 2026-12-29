@@ -26,10 +26,18 @@ export interface Rule {
   pattern?: string;
 }
 
-export interface Column {
+/** Named rules without a reference to a table. Any number of columns can be bound to a set. */
+export interface RuleSet {
   id: string;
   name: string;
   rules: Rule[];
+}
+
+export interface Column {
+  id: string;
+  name: string;
+  /** Ids of the bound rule sets of the project. */
+  ruleSets: string[];
 }
 
 export interface Row {
@@ -61,6 +69,8 @@ export interface OutputFile {
 export interface Project {
   name: string;
   marker: string;
+  /** Copies, so that the project can be passed on by itself. */
+  ruleSets: RuleSet[];
   columns: Column[];
   rows: Row[];
   outputs: OutputFile[];
@@ -91,7 +101,8 @@ export function emptyProject(): Project {
   return {
     name: tr('Neues Projekt'),
     marker: '%',
-    columns: [1, 2, 3].map((n) => ({ id: newId('c'), name: `${tr('Spalte')}${n}`, rules: [] })),
+    ruleSets: [],
+    columns: [1, 2, 3].map((n) => ({ id: newId('c'), name: `${tr('Spalte')}${n}`, ruleSets: [] })),
     rows: Array.from({ length: 20 }, () => ({ id: newId('z'), cells: {} })),
     outputs: [{
       id: newId('f'), fileName: `${tr('Ausgabe')}.txt`, encoding: 'utf-8', lineEnding: 'lf',

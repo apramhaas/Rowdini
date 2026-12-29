@@ -1,86 +1,115 @@
 {
   "format": "rowdini-project",
-  "version": 1,
+  "version": 2,
   "name": "Create subscribers",
   "marker": "%",
+  "ruleSets": [
+    {
+      "name": "Phone number",
+      "rules": [
+        {
+          "type": "required",
+          "severity": "error"
+        },
+        {
+          "type": "format",
+          "severity": "error",
+          "format": "e164",
+          "plus": "forbidden",
+          "message": "Enter the number without plus and spaces, for example 492214710100"
+        },
+        {
+          "type": "unique",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "Required",
+      "rules": [
+        {
+          "type": "required",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "Short name",
+      "rules": [
+        {
+          "type": "forbidden",
+          "severity": "warning",
+          "chars": "\";"
+        },
+        {
+          "type": "length",
+          "severity": "warning",
+          "max": 20
+        }
+      ]
+    },
+    {
+      "name": "Device type",
+      "rules": [
+        {
+          "type": "values",
+          "severity": "warning",
+          "values": [
+            "Deskphone",
+            "Softphone",
+            "Fax"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Digits only",
+      "rules": [
+        {
+          "type": "characters",
+          "severity": "error",
+          "allow": [
+            "digits"
+          ]
+        }
+      ]
+    }
+  ],
   "table": {
     "columns": [
       {
         "name": "Number",
-        "rules": [
-          {
-            "type": "required",
-            "severity": "error"
-          },
-          {
-            "type": "format",
-            "severity": "error",
-            "format": "e164",
-            "plus": "forbidden",
-            "message": "Enter the number without plus and spaces, for example 492214710100"
-          },
-          {
-            "type": "unique",
-            "severity": "error"
-          }
+        "ruleSets": [
+          "Phone number"
         ]
       },
       {
         "name": "FirstName",
-        "rules": []
+        "ruleSets": []
       },
       {
         "name": "LastName",
-        "rules": [
-          {
-            "type": "required",
-            "severity": "warning"
-          },
-          {
-            "type": "forbidden",
-            "severity": "warning",
-            "chars": "\";"
-          },
-          {
-            "type": "length",
-            "severity": "warning",
-            "max": 20
-          }
+        "ruleSets": [
+          "Required",
+          "Short name"
         ]
       },
       {
         "name": "Device",
-        "rules": [
-          {
-            "type": "values",
-            "severity": "warning",
-            "values": [
-              "Deskphone",
-              "Softphone",
-              "Fax"
-            ]
-          }
+        "ruleSets": [
+          "Device type"
         ]
       },
       {
         "name": "Site",
-        "rules": [
-          {
-            "type": "required",
-            "severity": "error"
-          }
+        "ruleSets": [
+          "Required"
         ]
       },
       {
         "name": "Group",
-        "rules": [
-          {
-            "type": "characters",
-            "severity": "error",
-            "allow": [
-              "digits"
-            ]
-          }
+        "ruleSets": [
+          "Digits only"
         ]
       }
     ],

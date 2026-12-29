@@ -1,22 +1,18 @@
 import { expect, test } from 'vitest';
 import {
-  applyRuleSet, mergeByName, parseRuleSets, parseSnippets, ruleSetOf, serializeRuleSets, serializeSnippets, type Snippet,
+  mergeByName, parseRuleSets, parseSnippets, serializeRuleSets, serializeSnippets, type Snippet,
 } from '../src/core/library';
-import type { Column } from '../src/core/model';
+import type { RuleSet } from '../src/core/model';
 import { ProjectFileError } from '../src/core/projectFile';
 
-const columns: Column[] = [
-  { id: 'a', name: 'e164', rules: [{ id: 'r1', type: 'length', severity: 'error', max: 15 }] },
-  { id: 'b', name: 'Name', rules: [] },
-];
 const snippets: Snippet[] = [{ id: 's', name: 'Header', type: 'simple', text: 'A\n%B%' }];
-const ruleSets = [ruleSetOf('Teilnehmer', columns)];
+const ruleSets: RuleSet[] = [{ id: 'x', name: 'e164', rules: [{ id: 'r1', type: 'length', severity: 'error', max: 15 }] }];
 
 test('snippets and rule sets survive saving and loading in separate files', () => {
   expect(serializeSnippets(snippets)).not.toContain('ruleSets');
   expect(serializeRuleSets(ruleSets)).not.toContain('snippets');
   expect(parseSnippets(serializeSnippets(snippets))).toMatchObject([{ name: 'Header', type: 'simple', text: 'A\n%B%' }]);
-  expect(parseRuleSets(serializeRuleSets(ruleSets))[0].columns).toMatchObject([
+  expect(parseRuleSets(serializeRuleSets(ruleSets))).toMatchObject([
     { name: 'e164', rules: [{ type: 'length', severity: 'error', max: 15 }] },
   ]);
 });
@@ -39,13 +35,4 @@ test('importing replaces entries of the same name and keeps the others', () => {
   const merged = mergeByName(
     [{ name: 'A', n: 1 }, { name: 'B', n: 1 }], [{ name: 'A', n: 2 }, { name: 'C', n: 2 }]);
   expect(merged).toEqual([{ name: 'B', n: 1 }, { name: 'A', n: 2 }, { name: 'C', n: 2 }]);
-});
-
-test('a rule set is applied by column name and leaves other columns alone', () => {
-  const other: Column[] = [{ id: 'x', name: 'Name', rules: [] }, { id: 'y', name: 'e164', rules: [] }];
-  const { columns: next, applied } = applyRuleSet(other, ruleSets[0]);
-  expect(applied).toBe(1);
-  expect(next[0]).toBe(other[0]);
-  expect(next[1].rules).toMatchObject([{ type: 'length', max: 15 }]);
-  expect(next[1].rules[0].id).not.toBe('r1');
 });

@@ -1,23 +1,27 @@
 import { APP_ID } from '../app';
 import { tr } from '../i18n';
 import { currentFormat } from '../legacy';
-import { columnName, newId, type Block, type Encoding, type OutputFile, type Project, type Rule } from './model';
+import { columnName, newId, type Block, type Encoding, type OutputFile, type Project, type Rule, type RuleSet } from './model';
+import { distinctSets, setsOfColumns } from './ruleSets';
 import { ENCODINGS } from './encoding';
 
 const FORMAT = `${APP_ID}-project`;
-const VERSION = 1;
+/** Up to version 1 the rules belonged to the columns. */
+const VERSION = 2;
 
 export class ProjectFileError extends Error {}
 
 export function serializeProject(project: Project, withRows = true): string {
   const names = new Map(project.columns.map((c) => [c.id, c.name]));
+  const setNames = new Map(project.ruleSets.map((s) => [s.id, s.name]));
   const file = {
     format: FORMAT,
     version: VERSION,
     name: project.name,
     marker: project.marker,
+    ruleSets: project.ruleSets.map(writeRuleSet),
     table: {
-      columns: project.columns.map(({ name, rules }) => ({ name, rules: rules.map(({ id: _id, ...rule }) => rule) })),
+      columns: project.columns.map(({ name, ruleSets }) => ({ name, ruleSets: ruleSets.flatMap((id) => setNames.get(id) ?? []) })),
       rows: withRows ? project.rows.map((row) => project.columns.map((c) => row.cells[c.id] ?? '')) : [],
     },
     outputs: project.outputs.map((output) => ({
@@ -35,9 +39,9 @@ export function serializeProject(project: Project, withRows = true): string {
 /** Building blocks for reading other JSON files of the program. */
 export type Json = Record<string, unknown>;
 
-const fail = (where: string): never => {
+function fail(where: string): never {
   throw new ProjectFileError(tr('Die Datei ist beschädigt: {where} fehlt oder hat die falsche Form.', { where }));
-};
+}
 export const object = (value: unknown, where: string): Json =>
   value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as Json) : fail(where);
 export const list = (value: unknown, where: string): unknown[] => (Array.isArray(value) ? value : fail(where));
@@ -74,6 +78,18 @@ export function readRule(value: unknown, where: string): Rule {
   return rule as unknown as Rule;
 }
 
+export const writeRuleSet = ({ name, rules }: RuleSet) => ({ name, rules: rules.map(({ id: _id, ...rule }) => rule) });
+
+export function readRuleSet(value: unknown): RuleSet {
+  const set = object(value, 'ruleSets');
+  const name = text(set.name, 'ruleSets.name');
+  return {
+    id: newId('s'),
+    name,
+    rules: list(set.rules, tr('Regeln von „{name}“', { name })).map((r) => readRule(r, tr('eine Regel von „{name}“', { name }))),
+  };
+}
+
 export function parseProject(source: string): Project {
   let json: unknown;
   try {
@@ -89,16 +105,22 @@ export function parseProject(source: string): Project {
 
   const table = object(root.table, 'table');
   const taken: string[] = [];
-  const columns = list(table.columns, 'table.columns').map((value, i) => {
+  const old = root.version === 1;
+  const ruleSets = old ? [] : distinctSets(list(root.ruleSets ?? [], 'ruleSets').map(readRuleSet));
+  const read = list(table.columns, 'table.columns').map((value, i) => {
     const column = object(value, tr('Spalte {n}', { n: i + 1 }));
     const name = columnName(text(column.name, tr('Name von Spalte {n}', { n: i + 1 })), taken);
     taken.push(name);
     return {
       id: newId('c'),
       name,
-      rules: list(column.rules ?? [], tr('Regeln von „{name}“', { name })).map((r) => readRule(r, tr('eine Regel von „{name}“', { name }))),
+      rules: old ? readRuleSet({ name, rules: column.rules ?? [] }).rules : [],
+      ruleSets: old ? [] : list(column.ruleSets ?? [], name).map((bound) =>
+        (ruleSets.find((s) => s.name === bound) ?? fail(tr('ein Regelsatz von „{name}“', { name }))).id),
     };
   });
+  const rules = old ? setsOfColumns(read) : { ruleSets, columns: read.map(({ rules: _rules, ...column }) => column) };
+  const { columns } = rules;
   const rows = list(table.rows ?? [], 'table.rows').map((value, i) => {
     const where = tr('Tabellenzeile {n}', { n: i + 1 });
     const cells = list(value, where);
@@ -131,5 +153,5 @@ export function parseProject(source: string): Project {
   });
   const marker = text(root.marker ?? '%', 'marker');
   if ([...marker].length !== 1 || /[\p{L}\p{N}\s_-]/u.test(marker)) fail('marker');
-  return { name: text(root.name ?? 'Projekt', 'name'), marker, columns, rows, outputs };
+  return { name: text(root.name ?? 'Projekt', 'name'), marker, ruleSets: rules.ruleSets, columns, rows, outputs };
 }

@@ -1,5 +1,5 @@
 import { tr } from '../i18n';
-import { rowValues, type Column, type Row, type Rule, type Severity } from './model';
+import { rowValues, type Column, type Row, type Rule, type RuleSet, type Severity } from './model';
 import { ConditionError, evaluate } from './template';
 
 type Check = (value: string) => boolean;
@@ -175,15 +175,18 @@ export interface Validation {
 export const ruleMessage = (rule: Rule): string =>
   rule.message?.trim() || RULE_TYPES[rule.type]?.describe(rule) || tr('Unbekannte Regel');
 
-export function validate(columns: Column[], rows: Row[], marker = '%'): Validation {
+export function validate(columns: Column[], ruleSets: RuleSet[], rows: Row[], marker = '%'): Validation {
   const issues: Issue[] = [];
   const ruleErrors = new Map<string, string>();
 
+  const rulesById = new Map(ruleSets.map((set) => [set.id, set.rules]));
+
   const compiled = columns.map((column) => {
-    const columnValues = column.rules.some((rule) => rule.type === 'unique')
+    const rules = column.ruleSets.flatMap((id) => rulesById.get(id) ?? []);
+    const columnValues = rules.some((rule) => rule.type === 'unique')
       ? rows.map((row) => row.cells[column.id] ?? '')
       : [];
-    return column.rules.flatMap((rule) => {
+    return rules.flatMap((rule) => {
       const type = RULE_TYPES[rule.type];
       const check = type ? type.compile(rule, columnValues) : tr('Diesen Regeltyp gibt es nicht.');
       if (typeof check === 'string') {

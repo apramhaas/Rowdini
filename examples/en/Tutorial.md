@@ -5,7 +5,7 @@ In about ten minutes you check a table of twelve subscribers, fix its errors and
 | File | Content |
 | --- | --- |
 | `Table.csv` | Table with deliberate errors |
-| `Rules.rowdini-rules.json` | Rules for the columns |
+| `Rules.rowdini-rules.json` | Five rule sets |
 | `Snippets.rowdini-snippets.json` | Four templates |
 | `Finished.rowdini.json` | The finished project to compare with |
 
@@ -16,12 +16,24 @@ If you only want to have a look, open `Finished.rowdini.json` with **File ▾ �
 1. Choose **File ▾ → Import table …** and then `Table.csv`. Separator and encoding are detected.
 2. Click **Import**.
 
-## 2. Apply rules
+## 2. Bind rules
 
-1. Choose **File ▾ → Rule sets …**, click **Import …** and choose `Rules.rowdini-rules.json`.
-2. Click **Apply** next to the rule set “Subscribers” and close the window.
+Rules are kept in named rule sets that contain no column names. That is why they fit any table.
 
-The status bar now shows 4 errors and 3 warnings. Errors block the output, warnings do not. **Rules** shows the rules of a column.
+1. Choose **File ▾ → Rule sets …**, click **Import …** and choose `Rules.rowdini-rules.json`. Close the window.
+2. Click **Rules**. Choose the column at the top of the window and the rule set at the bottom under **+ Bind rule set …**:
+
+| Column | Rule sets |
+| --- | --- |
+| Number | Phone number |
+| LastName | Required, Short name |
+| Device | Device type |
+| Site | Required |
+| Group | Digits only |
+
+“Required” now belongs to two columns. If you change the rule set, the change applies to both.
+
+The status bar now shows 4 errors and 3 warnings. Errors block the output, warnings do not.
 
 ## 3. Fix the data
 

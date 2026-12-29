@@ -15,17 +15,39 @@ export function Dialog({ title, children, onClose, wide }: { title: string; chil
   );
 }
 
+/**
+ * A form that also works in sandboxed previews, where browsers silently block submitting.
+ * Pressing Enter in a field clicks the submit button as well, so the click is all that is needed.
+ */
+export function Form({ className, onSubmit, children }: { className?: string; onSubmit: () => void; children: ReactNode }) {
+  return (
+    <form
+      className={className}
+      onClick={(event) => {
+        if (!(event.target as Element).closest('button[type="submit"]')) return;
+        event.preventDefault();
+        if (event.currentTarget.reportValidity()) onSubmit();
+      }}
+    >
+      {children}
+    </form>
+  );
+}
+
 export function NameDialog({ title, value, onSave, onClose }: { title: string; value: string; onSave: (name: string) => void; onClose: () => void }) {
   const [name, setName] = useState(value);
+  const input = useRef<HTMLInputElement>(null);
+  // Opening the dialog puts the focus on its first button. Enter would then cancel.
+  useEffect(() => input.current?.focus(), []);
   return (
     <Dialog title={title} onClose={onClose}>
-      <form onSubmit={(e) => { e.preventDefault(); if (name.trim()) onSave(name.trim()); onClose(); }}>
-        <input id="new-name" autoFocus value={name} onChange={(e) => setName(e.target.value)} onFocus={(e) => e.target.select()} aria-label={tr('Name')} />
+      <Form onSubmit={() => { if (name.trim()) onSave(name.trim()); onClose(); }}>
+        <input ref={input} id="new-name" value={name} onChange={(e) => setName(e.target.value)} onFocus={(e) => e.target.select()} aria-label={tr('Name')} />
         <div className="actions">
           <button type="button" onClick={onClose}>{tr('Abbrechen')}</button>
           <button type="submit" className="primary">{tr('Übernehmen')}</button>
         </div>
-      </form>
+      </Form>
     </Dialog>
   );
 }
