@@ -1,11 +1,14 @@
 import { tr } from '../i18n';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
-interface Box {
-  x: number;
-  y: number;
+interface Size {
   width: number;
   height: number;
+}
+
+interface Box extends Size {
+  x: number;
+  y: number;
 }
 
 const MARGIN = 8;
@@ -25,10 +28,16 @@ function fit(box: Box): Box {
   };
 }
 
-function load(key: string): Box | null {
+/** Windows always open in the middle of the page. */
+function centered(size: Size): Box {
+  const { width, height } = fit({ ...size, x: 0, y: 0 });
+  return fit({ width, height, x: (innerWidth - width) / 2, y: (innerHeight - height) / 2 });
+}
+
+function load(key: string): Size | null {
   try {
-    const box = JSON.parse(localStorage.getItem(key) ?? 'null');
-    return box && [box.x, box.y, box.width, box.height].every(Number.isFinite) ? box : null;
+    const size = JSON.parse(localStorage.getItem(key) ?? 'null');
+    return size && [size.width, size.height].every(Number.isFinite) ? size : null;
   } catch {
     return null;
   }
@@ -36,11 +45,11 @@ function load(key: string): Box | null {
 
 interface Props {
   label: string;
-  /** Position and size are remembered under this key. */
+  /** The size is remembered under this key. */
   storageKey: string;
   title: ReactNode;
-  /** Where the window opens the first time. */
-  start?: Partial<Box>;
+  /** The size when the window opens the first time. */
+  size?: Size;
   children: ReactNode;
   onClose: () => void;
 }
@@ -49,9 +58,10 @@ interface Props {
 let topLayer = 20;
 
 /** A window inside the page. The rest of the page stays usable while it is open. */
-export function FloatingWindow({ label, storageKey, title, start, children, onClose }: Props) {
+export function FloatingWindow({ label, storageKey, title, size, children, onClose }: Props) {
   const [box, setBox] = useState<Box>(() =>
-    fit(load(storageKey) ?? { x: innerWidth - 380, y: 92, width: 350, height: innerHeight * 0.54 - 64, ...start }));
+    centered(load(storageKey) ?? size ?? { width: 350, height: innerHeight * 0.54 - 64 }));
+  const { width, height } = box;
   const [layer, setLayer] = useState(() => ++topLayer);
   const raise = () => setLayer((own) => (own === topLayer ? own : ++topLayer));
   const element = useRef<HTMLElement>(null);
@@ -64,11 +74,11 @@ export function FloatingWindow({ label, storageKey, title, start, children, onCl
   }, []);
   useEffect(() => {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(box));
+      localStorage.setItem(storageKey, JSON.stringify({ width, height }));
     } catch {
-      // Then the window opens at its default place next time.
+      // Then the window opens in its default size next time.
     }
-  }, [box, storageKey]);
+  }, [width, height, storageKey]);
 
   const drag = (event: React.PointerEvent, apply: (start: Box, dx: number, dy: number) => Box) => {
     if (event.button !== 0 || (event.target as Element).closest('button, select, input')) return;
