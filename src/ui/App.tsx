@@ -10,6 +10,7 @@ import { validate } from '../core/rules';
 import { availableSets, bindSet, followEdits, removeSet, sameRules, setName, setsOfColumns, unbindSet, updateSets } from '../core/ruleSets';
 import { sortRows, toCsv, type ImportedTable, type SortKey } from '../core/table';
 import { ConditionError, render, renameVariable } from '../core/template';
+import { AboutDialog } from './AboutDialog';
 import { Menu, NameDialog, type MenuItem } from './Dialogs';
 import { FileDialog } from './FileDialog';
 import { Grid, type CellChange, type GridHandle, type Selection } from './Grid';
@@ -75,6 +76,7 @@ export function App() {
   const [naming, setNaming] = useState<{ title: string; value: string; save: (name: string) => void } | null>(null);
   const [output, setOutput] = useState<Generated | null>(null);
   const [importing, setImporting] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [fileId, setFileId] = useState<string | null>(null);
   const [snippets, setSnippetsState] = useState(loadSnippets);
   /** The rule sets of this browser, for all projects. */
@@ -586,6 +588,7 @@ export function App() {
           { label: tr('Regelsätze …'), run: () => setRuleSetsOpen(true) },
           '-',
           { label: lang === 'de' ? 'Switch to English' : 'Auf Deutsch umstellen', run: switchLanguage },
+          { label: tr('Über {name} …', { name: APP_NAME }), run: () => setAboutOpen(true) },
         ])}>{tr('Datei ▾')}</button>
         <button type="button" className="tool" onClick={undo} disabled={!canUndo} aria-label={tr('Rückgängig')} title={tr('Rückgängig (Strg+Z)')}><Icon name="undo" /></button>
         <button type="button" className="tool" onClick={redo} disabled={!canRedo} aria-label={tr('Wiederholen')} title={tr('Wiederholen (Strg+Y)')}><Icon name="redo" /></button>
@@ -707,6 +710,7 @@ export function App() {
           onClose={() => setRuleSetsOpen(false)}
         />
       )}
+      {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
       {importing && <ImportDialog hasRows={rows.length > 0} onImport={importRows} onClose={() => setImporting(false)} />}
       {edited && (
         <FileDialog

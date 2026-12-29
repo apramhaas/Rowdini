@@ -29,7 +29,8 @@ To run it yourself with [Node.js](https://nodejs.org) 22.12 or newer:
     npm install
     npm run dev
 
-`npm run build` writes the whole program to a single file, `dist/index.html`, that also works without a server.
+`npm run build` writes the whole program to a single file, `dist/index.html`, that also works without a server and
+without internet access. **File ▾ → About Rowdini …** shows the version, author, license and repository address.
 
 New here? Follow the [tutorial](examples/en/Tutorial.md). It comes with a small table, rules and templates. The
 [help page](docs/en/Help.md) explains the concept, the rules and the template language. **Help** in the program opens it.
@@ -69,4 +70,5 @@ manual and the example files of that program and contains none of its code.
 
 ## License
 
-[MIT](LICENSE). The build lists the licenses of the bundled libraries in `dist/THIRD-PARTY-LICENSES.md`.
+[MIT](LICENSE). The build lists the licenses of the bundled libraries in `dist/THIRD-PARTY-LICENSES.md`
+and in the About window.

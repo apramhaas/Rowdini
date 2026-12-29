@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { HELP_URL } from '../src/app';
+import { APP_NAME, HELP_URL } from '../src/app';
 import { RULE_TYPES } from '../src/core/rules';
 import { analyse, render } from '../src/core/template';
 import { EN } from '../src/en';
@@ -31,7 +31,7 @@ test.each(LANGUAGES)('the help page (%s) describes every rule type', (lang) => {
 test.each(LANGUAGES)('menu paths and labels with an ellipsis in the help page (%s) match the program', (lang) => {
   const source = readdirSync('src/ui').map((f) => readFileSync(`src/ui/${f}`, 'utf8')).join('\n');
   const labels = Object.keys(EN).filter((de) => source.includes(`'${de}'`))
-    .map((de) => (lang === 'de' ? de : EN[de]).replace(/ \((Strg|Ctrl)\+\w\)$/, ''));
+    .map((de) => (lang === 'de' ? de : EN[de]).replace(/ \((Strg|Ctrl)\+\w\)$/, '').replace('{name}', APP_NAME));
   const used = [...read(lang).matchAll(/\*\*([^*]+)\*\*/g)].map((m) => m[1])
     .filter((label) => label.includes(' → ') || label.endsWith(' …')).flatMap((label) => label.split(' → '));
   expect(used.length).toBeGreaterThan(20);

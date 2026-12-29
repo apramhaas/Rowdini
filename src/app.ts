@@ -10,8 +10,13 @@ export const EXTENSIONS = {
   snippets: '.rowdini-snippets.json',
   ruleSets: '.rowdini-rules.json',
 };
+/** As in the LICENSE file. */
+export const APP_AUTHOR = 'A. Pramhaas';
+export const REPO_URL = 'https://github.com/apramhaas/Rowdini';
 /** Help pages by language. GitHub shows the Markdown files of the main branch. */
 export const HELP_URL = {
-  de: 'https://github.com/apramhaas/Rowdini/blob/main/docs/de/Hilfe.md',
-  en: 'https://github.com/apramhaas/Rowdini/blob/main/docs/en/Help.md',
+  de: `${REPO_URL}/blob/main/docs/de/Hilfe.md`,
+  en: `${REPO_URL}/blob/main/docs/en/Help.md`,
 };
+/** Element of the built page with the licenses of the bundled libraries, filled in by `vite.config.ts`. */
+export const THIRD_PARTY_ID = 'third-party-licenses';

@@ -13,6 +13,7 @@ This page explains how Rowdini is built up and how its parts work together. If y
 - [Snippets](#snippets)
 - [Generating output](#generating-output)
 - [Import and export](#import-and-export)
+- [Using it without internet access](#using-it-without-internet-access)
 - [Keyboard shortcuts](#keyboard-shortcuts)
 
 ## The concept
@@ -320,6 +321,12 @@ Rowdini matches columns by their **name**. If a new table arrives with the same 
 | The table has no rows | All existing columns stay, even those missing from the import. |
 
 To read in corrected data, first choose **File ▾ → Delete all table rows** and then import. That way no column is lost together with its rules. This is also the right way for files without headings: Rowdini then matches their columns by position.
+
+## Using it without internet access
+
+Rowdini is a single HTML file and needs neither a server nor an installation. Right-click [this link](https://apramhaas.github.io/Rowdini/index.html) and save its target as a file. Copy it to the other computer and open it in the browser there. To update, replace the file.
+
+Only this help needs an internet connection. **File ▾ → About Rowdini …** shows the version, the author, the license and the addresses of the GitHub repository and the help, even offline.
 
 ## Keyboard shortcuts
 
