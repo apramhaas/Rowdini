@@ -328,6 +328,8 @@ export function App() {
   };
   const createSetFor = (column: Column) =>
     setNaming({ title: tr('Regelsatz benennen'), value: setName(column.name, setNames), save: (name) => bind(column.id, createSet(name)) });
+  const createUnbound = (created: (id: string) => void) =>
+    setNaming({ title: tr('Regelsatz benennen'), value: setName(tr('Regelsatz'), setNames), save: (name) => created(createSet(name).id) });
   const collected = (set: RuleSet) => collection.find((s) => s.name === set.name);
   const setState = (set: RuleSet) => {
     const other = collected(set);
@@ -693,7 +695,7 @@ export function App() {
           onChange={setRules} onRename={renameSet} onBind={bind} onUnbind={unbind}
           onKeep={(set) => setCollection(mergeByName(collection, [set]))}
           onFetch={(set) => change((p) => updateSets(p, collection.filter((s) => s.name === set.name)))}
-          onDelete={deleteSet} onImport={importSets} onSave={createSet} saveFile={saveAs}
+          onDelete={deleteSet} onImport={importSets} onCreate={createUnbound} saveFile={saveAs}
           onClose={() => setRuleSetsOpen(false)}
         />
       )}

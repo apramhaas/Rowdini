@@ -46,8 +46,10 @@ interface ListWindowProps<T> {
   onImport: (entries: T[]) => void;
   /** Shown instead of the list. */
   children?: ReactNode;
-  nameLabel: string;
-  saveLabel: string;
+  /** Button that starts a new entry. Without it, the form saves something existing under a name. */
+  create?: ReactNode;
+  nameLabel?: string;
+  saveLabel?: string;
   /** Missing while there is nothing to save. */
   onSave?: (name: string) => void;
   fileName: string;
@@ -90,7 +92,7 @@ function ListWindow<T extends { id: string; name: string }>(props: ListWindowPro
         ))}
         {!entries.length && <p className="library-item">{props.empty}</p>}
       </div>
-      <form
+      {props.create ? <div className="library-new">{props.create}</div> : <form
         className="library-new"
         onSubmit={(e) => {
           e.preventDefault();
@@ -101,7 +103,7 @@ function ListWindow<T extends { id: string; name: string }>(props: ListWindowPro
       >
         <input id={`${id}-name`} aria-label={props.nameLabel} placeholder={props.nameLabel} value={name} onChange={(e) => setName(e.target.value)} />
         <button type="submit" disabled={!name.trim() || !onSave}>{props.saveLabel}</button>
-      </form>
+      </form>}
       <footer>
         <span role="status">{note}</span>
         <input ref={opener} id={`${id}-file`} type="file" accept=".json" hidden onChange={(e) => { open(e.target.files?.[0]); e.target.value = ''; }} />
@@ -155,12 +157,13 @@ interface RuleSetsProps {
   onFetch: (set: RuleSet) => void;
   onDelete: (set: RuleSet) => void;
   onImport: (sets: RuleSet[]) => void;
-  onSave: (name: string) => void;
+  /** Asks for a name, creates a set and hands over its id. */
+  onCreate: (created: (id: string) => void) => void;
   saveFile: (fileName: string, text: string) => void;
   onClose: () => void;
 }
 
-export function RuleSetsWindow({ sets, columns, ruleErrors, count, state, onChange, onRename, onBind, onUnbind, onKeep, onFetch, ...rest }: RuleSetsProps) {
+export function RuleSetsWindow({ sets, columns, ruleErrors, count, state, onChange, onRename, onBind, onUnbind, onKeep, onFetch, onCreate, ...rest }: RuleSetsProps) {
   const [openId, setOpenId] = useState<string | null>(null);
   const open = sets.find((s) => s.id === openId);
   const boundTo = (set: RuleSet) => columns.filter((c) => c.ruleSets.includes(set.id)).map((c) => c.name).join(', ');
@@ -177,7 +180,7 @@ export function RuleSetsWindow({ sets, columns, ruleErrors, count, state, onChan
           <code>{boundTo(s) || tr('an keine Spalte gebunden')}</code>
         </>
       )}
-      nameLabel={tr('Name des Regelsatzes')} saveLabel={tr('Neu anlegen')}
+      create={<button type="button" className="primary" onClick={() => onCreate(setOpenId)}>{tr('+ Neuer Regelsatz')}</button>}
       fileName={`${tr('Regelsätze')}${EXTENSIONS.ruleSets}`} parse={parseRuleSets} serialize={serializeRuleSets}
     >
       {open && (

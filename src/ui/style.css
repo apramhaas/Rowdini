@@ -89,6 +89,7 @@ revo-grid .rgCell.cell-warning { background: var(--warning-bg); }
 .rule-add { width: calc(100% - 20px); margin: 8px 10px; }
 .window > footer button { flex: none; }
 .window > footer select { min-width: 0; }
+.set-add { margin: 10px; }
 .bindings { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 8px 10px; border: 0; border-bottom: 1px solid var(--line); }
 .bindings legend { float: left; width: 100%; padding: 0; font-size: 13px; color: var(--muted); }
 .set-state { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; background: var(--warning-bg); }

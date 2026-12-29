@@ -22,8 +22,6 @@ interface Props {
   onClose: () => void;
 }
 
-const NEW = 'new';
-
 /** The rule sets bound to one column. */
 export function RulesPanel({ columns, columnId, sets, ruleErrors, count, onSelect, onChange, onBind, onUnbind, onCreate, onOpenSets, onClose }: Props) {
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
@@ -48,7 +46,7 @@ export function RulesPanel({ columns, columnId, sets, ruleErrors, count, onSelec
       }
     >
       <div className="rules-list">
-        {bound.length === 0 && <p className="hint">{tr('An diese Spalte ist noch kein Regelsatz gebunden. Wähle unten einen aus oder lege einen neuen an.')}</p>}
+        {bound.length === 0 && <p className="hint">{tr('An diese Spalte ist noch kein Regelsatz gebunden. Lege einen neuen an oder wähle unten einen vorhandenen aus.')}</p>}
         {bound.map((set) => {
           const open = !closed.has(set.id);
           const others = columns.filter((c) => c !== column && c.ruleSets.includes(set.id)).map((c) => c.name);
@@ -69,6 +67,7 @@ export function RulesPanel({ columns, columnId, sets, ruleErrors, count, onSelec
             </section>
           );
         })}
+        <button type="button" className="primary set-add" onClick={() => onCreate(column)}>{tr('+ Neuer Regelsatz')}</button>
       </div>
       <footer>
         <select
@@ -76,12 +75,10 @@ export function RulesPanel({ columns, columnId, sets, ruleErrors, count, onSelec
           onChange={(e) => {
             const set = sets.find((s) => s.id === e.target.value);
             if (set) onBind(column.id, set);
-            else if (e.target.value === NEW) onCreate(column);
           }}
         >
           <option value="">{tr('+ Regelsatz binden …')}</option>
           {sets.filter((s) => !bound.includes(s)).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          <option value={NEW}>{tr('Neuer Regelsatz …')}</option>
         </select>
         <button type="button" onClick={onOpenSets}>{tr('Regelsätze …')}</button>
       </footer>
