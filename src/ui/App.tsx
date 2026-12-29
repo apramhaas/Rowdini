@@ -1,5 +1,6 @@
 import { APP_ID, APP_NAME, EXTENSIONS } from '../app';
 import { formatNumber, language, tr } from '../i18n';
+import { APP_COMMIT, APP_VERSION } from '../version';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { mergeByName, type Snippet } from '../core/library';
 import { generate, templateProblems, type Generated } from '../core/generate';
@@ -19,6 +20,7 @@ import { applyLanguage, useDarkMode, useSaveFile } from './platform';
 import { RulesPanel } from './RulesPanel';
 import { TemplateEditor } from './TemplateEditor';
 import { useHistory } from './useHistory';
+import { Icon } from './icons';
 
 const STORAGE_KEY = `${APP_ID}-project`;
 const ISSUES_SHOWN = 300;
@@ -576,11 +578,11 @@ export function App() {
           '-',
           { label: lang === 'de' ? 'Switch to English' : 'Auf Deutsch umstellen', run: switchLanguage },
         ])}>{tr('Datei ▾')}</button>
-        <button type="button" onClick={undo} disabled={!canUndo} title={tr('Rückgängig (Strg+Z)')}>{tr('Rückgängig')}</button>
-        <button type="button" onClick={redo} disabled={!canRedo} title={tr('Wiederholen (Strg+Y)')}>{tr('Wiederholen')}</button>
+        <button type="button" className="tool" onClick={undo} disabled={!canUndo} aria-label={tr('Rückgängig')} title={tr('Rückgängig (Strg+Z)')}><Icon name="undo" /></button>
+        <button type="button" className="tool" onClick={redo} disabled={!canRedo} aria-label={tr('Wiederholen')} title={tr('Wiederholen (Strg+Y)')}><Icon name="redo" /></button>
         <i />
-        <button type="button" onClick={appendRow}>{tr('+ Zeile')}</button>
-        <button type="button" onClick={() => insertColumn(columns.length)}>{tr('+ Spalte')}</button>
+        <button type="button" className="tool" onClick={appendRow} aria-label={tr('Zeile am Ende anfügen')} title={tr('Zeile am Ende anfügen')}><Icon name="addRow" /></button>
+        <button type="button" className="tool" onClick={() => insertColumn(columns.length)} aria-label={tr('Spalte am Ende anfügen')} title={tr('Spalte am Ende anfügen')}><Icon name="addColumn" /></button>
         <button type="button" aria-pressed={!!rulesFor} onClick={() => setRulesFor(rulesFor ? null : (columns[focus.column] ?? columns[0]).id)}>{tr('Prüfregeln')}</button>
         <span className="spacer" />
         <button type="button" className="primary" title={tr('Strg+Enter')} onClick={showOutput}>{tr('Ausgabe erzeugen')}</button>
@@ -666,6 +668,7 @@ export function App() {
         <button type="button" aria-pressed={onlyProblems} onClick={toggleFilter} disabled={!onlyProblems && !validation.issues.length}>{tr('Nur Zeilen mit Problemen')}</button>
         <span className="spacer" />
         <span role="status" className="notice">{notice}</span>
+        <span className="version" title={APP_COMMIT && tr('Softwarestand {commit}', { commit: APP_COMMIT })}>{tr('Version {version}', { version: APP_VERSION })}</span>
       </footer>
 
       {rulesFor && (

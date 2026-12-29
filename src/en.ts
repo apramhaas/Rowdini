@@ -29,8 +29,8 @@ export const EN: Record<string, string> = {
   'Rückgängig (Strg+Z)': 'Undo (Ctrl+Z)',
   'Wiederholen': 'Redo',
   'Wiederholen (Strg+Y)': 'Redo (Ctrl+Y)',
-  '+ Zeile': '+ Row',
-  '+ Spalte': '+ Column',
+  'Zeile am Ende anfügen': 'Add row at the end',
+  'Spalte am Ende anfügen': 'Add column at the end',
   'Prüfregeln': 'Rules',
   'Ausgabe erzeugen': 'Generate output',
   'Strg+Enter': 'Ctrl+Enter',
@@ -114,6 +114,8 @@ export const EN: Record<string, string> = {
   '{n} Warnungen': '{n} warnings',
   'Nächstes Problem (F8)': 'Next problem (F8)',
   'Nur Zeilen mit Problemen': 'Only rows with problems',
+  'Version {version}': 'Version {version}',
+  'Softwarestand {commit}': 'Build {commit}',
   '{n} Zeilen importiert': '{n} rows imported',
 
   // Rules window
