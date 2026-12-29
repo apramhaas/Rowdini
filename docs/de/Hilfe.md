@@ -13,6 +13,7 @@ Diese Seite erklärt, wie Rowdini aufgebaut ist und wie die Teile zusammenspiele
 - [Bausteine](#bausteine)
 - [Ausgabe erzeugen](#ausgabe-erzeugen)
 - [Import und Export](#import-und-export)
+- [Ohne Internet verwenden](#ohne-internet-verwenden)
 - [Tastenkürzel](#tastenkürzel)
 
 ## Das Konzept
@@ -320,6 +321,12 @@ Rowdini ordnet Spalten nach ihrem **Namen** zu. Kommt eine neue Tabelle mit dens
 | Die Tabelle hat keine Zeilen | Alle vorhandenen Spalten bleiben, auch solche, die im Import fehlen. |
 
 Um korrigierte Daten einzulesen, wähle zuerst **Datei ▾ → Alle Tabellenzeilen löschen** und importiere dann. So geht keine Spalte mit ihren Regeln verloren. Das ist auch der richtige Weg für Dateien ohne Überschriften: Ihre Spalten ordnet Rowdini dann der Reihe nach zu.
+
+## Ohne Internet verwenden
+
+Rowdini ist eine einzige HTML-Datei und braucht weder Server noch Installation. Klicke mit der rechten Maustaste auf [diesen Link](https://apramhaas.github.io/Rowdini/index.html) und speichere sein Ziel als Datei. Kopiere sie auf den anderen Rechner und öffne sie dort im Browser. Für eine neue Version tauschst du die Datei aus.
+
+Nur diese Hilfe braucht eine Internetverbindung. **Datei ▾ → Über Rowdini …** zeigt auch ohne Netz die Version, den Autor, die Lizenz und die Adressen des GitHub-Repositorys und der Hilfe.
 
 ## Tastenkürzel
 
