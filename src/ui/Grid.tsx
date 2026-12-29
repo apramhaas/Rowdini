@@ -117,6 +117,19 @@ export function Grid(props: Props) {
       latest.current.onFocus(event.detail.rowIndex, event.detail.colIndex);
     });
 
+    // Without rows there is no cell that could take the focus and with it the clipboard.
+    const pasteIntoEmpty = (event: ClipboardEvent) => {
+      const { rows: current, numbers: filtered, onPaste } = latest.current;
+      if (current.length || filtered || document.querySelector('dialog[open]')) return;
+      if ((event.target as Element | null)?.closest?.('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return;
+      const data = parseClipboard(event.clipboardData?.getData('text/plain') ?? '');
+      if (!data.length) return;
+      event.preventDefault();
+      event.stopPropagation();
+      onPaste(data, { top: 0, bottom: 0, left: 0, right: 0 });
+    };
+    document.addEventListener('paste', pasteIntoEmpty, true);
+
     const position = (target: EventTarget | null) => {
       const cell = (target as Element | null)?.closest<HTMLElement>('.rgCell, .rgHeaderCell');
       if (!cell) return null;
@@ -163,7 +176,10 @@ export function Grid(props: Props) {
       }
       latest.current.onMenu({ x, y, row: at.row, column: at.column });
     });
-    return () => element.remove();
+    return () => {
+      document.removeEventListener('paste', pasteIntoEmpty, true);
+      element.remove();
+    };
   }, []);
 
   useEffect(() => {

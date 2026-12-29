@@ -1,4 +1,5 @@
 import { tr } from '../i18n';
+import { renameVariable } from './template';
 
 export type Severity = 'warning' | 'error';
 export type CharClass = 'digits' | 'letters';
@@ -97,16 +98,30 @@ export function rowValues(columns: Column[], row: Row): Record<string, string> {
   return values;
 }
 
+/** An empty table with a single column, ready for typing, pasting or importing. */
 export function emptyProject(): Project {
   return {
     name: tr('Neues Projekt'),
     marker: '%',
     ruleSets: [],
-    columns: [1, 2, 3].map((n) => ({ id: newId('c'), name: `${tr('Spalte')}${n}`, ruleSets: [] })),
-    rows: Array.from({ length: 20 }, () => ({ id: newId('z'), cells: {} })),
+    columns: [{ id: newId('c'), name: tr('Spalte'), ruleSets: [] }],
+    rows: [],
     outputs: [{
       id: newId('f'), fileName: `${tr('Ausgabe')}.txt`, encoding: 'utf-8', lineEnding: 'lf',
       blocks: [{ id: newId('b'), type: 'repeated', name: tr('Wiederholt'), text: '' }],
     }],
   };
+}
+
+/**
+ * Whether the table still is the one of a new project, so that an import may replace its column.
+ * A column that was renamed, has rules or is used in a template stays.
+ */
+export function isTableUntouched({ columns, rows, ruleSets, outputs, marker }: Project): boolean {
+  const [column] = columns;
+  // The language may have been switched since the project was created.
+  if (rows.length || columns.length !== 1 || column.ruleSets.length || !['Spalte', 'Column'].includes(column.name)) return false;
+  const uses = (text = '') => renameVariable(text, column.name, '', marker) !== text;
+  return !outputs.some((f) => f.groupBy === column.id || uses(f.fileName) || f.blocks.some((b) => uses(b.text)))
+    && !ruleSets.some((s) => s.rules.some((r) => uses(r.when)));
 }

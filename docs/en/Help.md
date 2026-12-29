@@ -47,7 +47,7 @@ The program runs entirely in the browser. Tables and templates never leave your 
 
 ### Project
 
-An empty project is there when you start. Create another one with **File ▾ → New project**. Change its name with **File ▾ → Rename project …**. The name is also used as the file name when you save.
+An empty project is there when you start. Its table has one column and no rows. Create another one with **File ▾ → New project**. Change its name with **File ▾ → Rename project …**. The name is also used as the file name when you save.
 
 > [!IMPORTANT]
 > Save your project as a file with **Ctrl+S**. The browser only remembers its state while the tab is open. Once the tab is closed, a project that was not saved is lost.
@@ -90,7 +90,7 @@ The table works much like Excel.
 | Task | How to do it |
 | --- | --- |
 | Change a cell | Select it and type |
-| Copy from Excel | Copy the range in Excel, select the target cell, press **Ctrl+V**. Missing rows and columns are created. |
+| Copy from Excel | Copy the range in Excel, select the target cell, press **Ctrl+V**. Missing rows and columns are created. If the table has no rows yet, **Ctrl+V** is enough. |
 | Add a row or column | Icons in the toolbar |
 | Insert or delete rows | Right-click the row, also for several selected rows |
 | Rename, insert, move or delete a column | Menu **⋯** in the column heading |
@@ -318,7 +318,7 @@ Rowdini matches columns by their **name**. If a new table arrives with the same 
 | --- | --- |
 | **Replace existing rows** is ticked | Afterwards the table consists only of the imported columns and rows. |
 | **Replace existing rows** is not ticked | New rows are added at the bottom, new columns on the right. |
-| The table has no rows | All existing columns stay, even those missing from the import. |
+| The table has no rows | All existing columns stay, even those missing from the import. Only the unused column of a new project is replaced. |
 
 To read in corrected data, first choose **File ▾ → Delete all table rows** and then import. That way no column is lost together with its rules. This is also the right way for files without headings: Rowdini then matches their columns by position.
 

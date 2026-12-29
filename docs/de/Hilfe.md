@@ -47,7 +47,7 @@ Das Programm läuft vollständig im Browser. Tabellen und Vorlagen verlassen dei
 
 ### Projekt
 
-Ein leeres Projekt ist beim Start schon da. Ein weiteres legst du mit **Datei ▾ → Neues Projekt** an. Den Namen änderst du mit **Datei ▾ → Projekt umbenennen …**. Er wird auch zum Dateinamen beim Speichern.
+Ein leeres Projekt ist beim Start schon da. Seine Tabelle hat eine Spalte und keine Zeilen. Ein weiteres legst du mit **Datei ▾ → Neues Projekt** an. Den Namen änderst du mit **Datei ▾ → Projekt umbenennen …**. Er wird auch zum Dateinamen beim Speichern.
 
 > [!IMPORTANT]
 > Speichere dein Projekt mit **Strg+S** als Datei. Der Browser merkt sich den Stand nur, solange der Tab offen ist. Nach dem Schließen des Tabs ist ein nicht gespeichertes Projekt verloren.
@@ -90,7 +90,7 @@ Die Tabelle lässt sich ähnlich wie Excel bedienen.
 | Aufgabe | So geht es |
 | --- | --- |
 | Zelle ändern | Auswählen und tippen |
-| Aus Excel übernehmen | Bereich in Excel kopieren, Zielzelle auswählen, **Strg+V**. Fehlende Zeilen und Spalten entstehen von selbst. |
+| Aus Excel übernehmen | Bereich in Excel kopieren, Zielzelle auswählen, **Strg+V**. Fehlende Zeilen und Spalten entstehen von selbst. Hat die Tabelle noch keine Zeilen, genügt **Strg+V**. |
 | Zeile oder Spalte anfügen | Symbole in der Werkzeugleiste |
 | Zeilen einfügen oder löschen | Rechtsklick auf die Zeile, auch für mehrere ausgewählte Zeilen |
 | Spalte umbenennen, einfügen, verschieben, löschen | Menü **⋯** im Spaltenkopf |
@@ -318,7 +318,7 @@ Rowdini ordnet Spalten nach ihrem **Namen** zu. Kommt eine neue Tabelle mit dens
 | --- | --- |
 | **Bisherige Zeilen ersetzen** ist angehakt | Die Tabelle besteht danach nur aus den importierten Spalten und Zeilen. |
 | **Bisherige Zeilen ersetzen** ist nicht angehakt | Neue Zeilen kommen unten dazu, neue Spalten rechts. |
-| Die Tabelle hat keine Zeilen | Alle vorhandenen Spalten bleiben, auch solche, die im Import fehlen. |
+| Die Tabelle hat keine Zeilen | Alle vorhandenen Spalten bleiben, auch solche, die im Import fehlen. Nur die unbenutzte Spalte eines neuen Projekts wird ersetzt. |
 
 Um korrigierte Daten einzulesen, wähle zuerst **Datei ▾ → Alle Tabellenzeilen löschen** und importiere dann. So geht keine Spalte mit ihren Regeln verloren. Das ist auch der richtige Weg für Dateien ohne Überschriften: Ihre Spalten ordnet Rowdini dann der Reihe nach zu.
 
