@@ -16,14 +16,12 @@ interface Props {
   onChange: (set: RuleSet, rules: Rule[], tag?: string) => void;
   onBind: (columnId: string, set: RuleSet) => void;
   onUnbind: (columnId: string, set: RuleSet) => void;
-  /** Asks for a name, then creates and binds a set. */
-  onCreate: (column: Column) => void;
   onOpenSets: () => void;
   onClose: () => void;
 }
 
 /** The rule sets bound to one column. */
-export function RulesPanel({ columns, columnId, sets, ruleErrors, count, onSelect, onChange, onBind, onUnbind, onCreate, onOpenSets, onClose }: Props) {
+export function RulesPanel({ columns, columnId, sets, ruleErrors, count, onSelect, onChange, onBind, onUnbind, onOpenSets, onClose }: Props) {
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
   const column = columns.find((c) => c.id === columnId) ?? columns[0];
   if (!column) return null;
@@ -46,7 +44,7 @@ export function RulesPanel({ columns, columnId, sets, ruleErrors, count, onSelec
       }
     >
       <div className="rules-list">
-        {bound.length === 0 && <p className="hint">{tr('An diese Spalte ist noch kein Regelsatz gebunden. Lege einen neuen an oder wähle unten einen vorhandenen aus.')}</p>}
+        {bound.length === 0 && <p className="hint">{tr('An diese Spalte ist noch kein Regelsatz gebunden. Wähle unten einen aus. Neue legst du unter „Regelsätze …“ an.')}</p>}
         {bound.map((set) => {
           const open = !closed.has(set.id);
           const others = columns.filter((c) => c !== column && c.ruleSets.includes(set.id)).map((c) => c.name);
@@ -67,7 +65,6 @@ export function RulesPanel({ columns, columnId, sets, ruleErrors, count, onSelec
             </section>
           );
         })}
-        <button type="button" className="primary set-add" onClick={() => onCreate(column)}>{tr('+ Neuer Regelsatz')}</button>
       </div>
       <footer>
         <select

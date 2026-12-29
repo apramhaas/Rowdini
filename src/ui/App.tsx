@@ -326,8 +326,6 @@ export function App() {
     setCollection([...collection, set]);
     return set;
   };
-  const createSetFor = (column: Column) =>
-    setNaming({ title: tr('Regelsatz benennen'), value: setName(column.name, setNames), save: (name) => bind(column.id, createSet(name)) });
   const createUnbound = (created: (id: string) => void) =>
     setNaming({ title: tr('Regelsatz benennen'), value: setName(tr('Regelsatz'), setNames), save: (name) => created(createSet(name).id) });
   const collected = (set: RuleSet) => collection.find((s) => s.name === set.name);
@@ -676,7 +674,7 @@ export function App() {
       {rulesFor && (
         <RulesPanel
           columns={columns} columnId={rulesFor} sets={sets} ruleErrors={validation.ruleErrors} count={ruleCount}
-          onSelect={setRulesFor} onChange={setRules} onBind={bind} onUnbind={unbind} onCreate={createSetFor}
+          onSelect={setRulesFor} onChange={setRules} onBind={bind} onUnbind={unbind}
           onOpenSets={() => setRuleSetsOpen(true)} onClose={() => setRulesFor(null)}
         />
       )}

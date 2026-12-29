@@ -146,7 +146,7 @@ export const EN: Record<string, string> = {
   'Hinweistext und Bedingung': 'Message and condition',
   'Eigener Hinweistext': 'Custom message',
   'Nur prüfen, wenn': 'Check only if',
-  'An diese Spalte ist noch kein Regelsatz gebunden. Lege einen neuen an oder wähle unten einen vorhandenen aus.': 'No rule set is bound to this column yet. Create a new one or choose an existing one below.',
+  'An diese Spalte ist noch kein Regelsatz gebunden. Wähle unten einen aus. Neue legst du unter „Regelsätze …“ an.': 'No rule set is bound to this column yet. Choose one below. Create new ones under “Rule sets …”.',
   'Lösen': 'Unbind',
   'Der Regelsatz bleibt erhalten': 'The rule set is kept',
   'Änderungen gelten auch für: {names}': 'Changes also apply to: {names}',
