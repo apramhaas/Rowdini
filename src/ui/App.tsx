@@ -1,4 +1,4 @@
-import { APP_ID, APP_NAME, EXTENSIONS } from '../app';
+import { APP_ID, APP_NAME, EXTENSIONS, HELP_URL } from '../app';
 import { formatNumber, language, tr } from '../i18n';
 import { APP_COMMIT, APP_VERSION } from '../version';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
@@ -594,6 +594,7 @@ export function App() {
         <button type="button" className="tool" onClick={() => insertColumn(columns.length)} aria-label={tr('Spalte am Ende anfügen')} title={tr('Spalte am Ende anfügen')}><Icon name="addColumn" /></button>
         <button type="button" aria-pressed={!!rulesFor} onClick={() => setRulesFor(rulesFor ? null : (columns[focus.column] ?? columns[0]).id)}>{tr('Prüfregeln')}</button>
         <span className="spacer" />
+        <a className="button" href={HELP_URL[lang]} target="_blank" rel="noopener" title={tr('Öffnet die Hilfe auf GitHub')}>{tr('Hilfe')}</a>
         <button type="button" className="primary" title={tr('Strg+Enter')} onClick={showOutput}>{tr('Ausgabe erzeugen')}</button>
       </div>
 

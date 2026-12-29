@@ -18,6 +18,8 @@ Selbst starten mit [Node.js](https://nodejs.org) ab Version 22.12:
 `npm run build` schreibt das ganze Programm in eine einzelne Datei, `dist/index.html`, die auch ohne Server läuft.
 
 Zum Einstieg gibt es ein [Tutorial](examples/de/Tutorial.md) mit einer kleinen Tabelle, Regeln und Vorlagen.
+Die [Hilfe](docs/de/Hilfe.md) erklärt das Konzept, die Regeln und die Vorlagensprache. Im Programm öffnest du sie mit
+**Hilfe**.
 
 Alles Weitere, auch zur Entwicklung, steht in der [englischen README](README.md).
 
