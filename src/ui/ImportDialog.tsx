@@ -12,14 +12,21 @@ const lines = (numbers: number[]) => {
   return numbers.length > 5 ? tr('{lines} und {n} weitere', { lines: first, n: numbers.length - 5 }) : first;
 };
 
-export function ImportDialog({ onImport, onClose }: { onImport: (table: ImportedTable, replace: boolean) => void; onClose: () => void }) {
+interface Props {
+  /** Without rows there is nothing to replace: all columns and their rules stay. */
+  hasRows: boolean;
+  onImport: (table: ImportedTable, replace: boolean) => void;
+  onClose: () => void;
+}
+
+export function ImportDialog({ hasRows, onImport, onClose }: Props) {
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
   const [pasted, setPasted] = useState('');
   const [encoding, setEncoding] = useState<InputEncoding>('utf-8');
   const [separator, setSeparator] = useState(';');
   const [header, setHeader] = useState(true);
   const [skipComments, setSkipComments] = useState(false);
-  const [replace, setReplace] = useState(true);
+  const [replace, setReplace] = useState(hasRows);
   const [error, setError] = useState('');
 
   const text = useMemo(() => (bytes ? decode(bytes, encoding) : pasted), [bytes, encoding, pasted]);
@@ -81,7 +88,7 @@ export function ImportDialog({ onImport, onClose }: { onImport: (table: Imported
         <div className="checks">
           <label className="check"><input id="import-header" type="checkbox" checked={header} onChange={(e) => setHeader(e.target.checked)} />{tr('Erste Zeile enthält Spaltennamen')}</label>
           <label className="check"><input id="import-comments" type="checkbox" checked={skipComments} onChange={(e) => setSkipComments(e.target.checked)} />{tr('Zeilen mit # überspringen')}</label>
-          <label className="check"><input id="import-replace" type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} />{tr('Bisherige Zeilen ersetzen')}</label>
+          <label className="check"><input id="import-replace" type="checkbox" checked={replace} disabled={!hasRows} onChange={(e) => setReplace(e.target.checked)} />{tr('Bisherige Zeilen ersetzen')}</label>
         </div>
         {table && (
           <>

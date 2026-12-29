@@ -219,6 +219,14 @@ export function App() {
     const ids = new Set(selected.map((r) => r.id));
     change((p) => ({ ...p, rows: p.rows.filter((r) => !ids.has(r.id)) }));
   };
+  /** Columns stay with their rule sets, ready for the next import. */
+  const deleteAllRows = () => {
+    setSort([]);
+    setOnlyProblems(false);
+    setFocus({ row: 0, column: 0 });
+    change((p) => ({ ...p, rows: [] }));
+    setNotice(tr('Alle Zeilen gelöscht, Spalten und Regeln bleiben'));
+  };
 
   const insertColumn = (at: number) => {
     const column: Column = { id: newId('c'), name: columnName(tr('Spalte'), names), ruleSets: [] };
@@ -572,6 +580,7 @@ export function App() {
           '-',
           { label: tr('Tabelle importieren …'), run: () => setImporting(true) },
           { label: tr('Tabelle als CSV exportieren'), run: exportTable },
+          { label: tr('Alle Tabellenzeilen löschen'), disabled: !rows.length, run: deleteAllRows },
           '-',
           { label: tr('Bausteine …'), run: () => setSnippetsOpen(true) },
           { label: tr('Regelsätze …'), run: () => setRuleSetsOpen(true) },
@@ -697,7 +706,7 @@ export function App() {
           onClose={() => setRuleSetsOpen(false)}
         />
       )}
-      {importing && <ImportDialog onImport={importRows} onClose={() => setImporting(false)} />}
+      {importing && <ImportDialog hasRows={rows.length > 0} onImport={importRows} onClose={() => setImporting(false)} />}
       {edited && (
         <FileDialog
           key={edited.id} file={edited} columns={columns} marker={marker} onClose={() => setFileId(null)}
