@@ -5,7 +5,7 @@ In etwa zehn Minuten prüfst du eine Tabelle mit zwölf Teilnehmern, behebst ihr
 | Datei | Inhalt |
 | --- | --- |
 | `Tabelle.csv` | Tabelle mit absichtlichen Fehlern |
-| `Regeln.rowdini-rules.json` | Prüfregeln für die Spalten |
+| `Regeln.rowdini-rules.json` | Fünf Regelsätze |
 | `Bausteine.rowdini-snippets.json` | Vier Vorlagen |
 | `Fertig.rowdini.json` | Das fertige Projekt zum Vergleichen |
 
@@ -16,12 +16,24 @@ Wenn du nur schauen willst, öffne `Fertig.rowdini.json` über **Datei ▾ → P
 1. Wähle **Datei ▾ → Tabelle importieren …** und dann `Tabelle.csv`. Trennzeichen und Kodierung werden erkannt.
 2. Klicke auf **Importieren**.
 
-## 2. Regeln anwenden
+## 2. Regeln binden
 
-1. Wähle **Datei ▾ → Regelsätze …**, klicke auf **Importieren …** und wähle `Regeln.rowdini-rules.json`.
-2. Klicke beim Regelsatz „Teilnehmer“ auf **Anwenden** und schließe das Fenster.
+Regeln stehen in benannten Regelsätzen, die keine Spaltennamen enthalten. Deshalb passen sie zu jeder Tabelle.
 
-Unten stehen jetzt 4 Fehler und 3 Warnungen. Fehler sperren die Ausgabe, Warnungen nicht. Welche Regeln eine Spalte hat, siehst du über **Prüfregeln**.
+1. Wähle **Datei ▾ → Regelsätze …**, klicke auf **Importieren …** und wähle `Regeln.rowdini-rules.json`. Schließe das Fenster.
+2. Klicke auf **Prüfregeln**. Wähle oben im Fenster die Spalte und unten bei **+ Regelsatz binden …** den Regelsatz:
+
+| Spalte | Regelsätze |
+| --- | --- |
+| Rufnummer | Rufnummer |
+| Nachname | Pflichtfeld, Kurzer Name |
+| Geraet | Geräteart |
+| Standort | Pflichtfeld |
+| Gruppe | Nur Ziffern |
+
+„Pflichtfeld“ gehört jetzt zu zwei Spalten. Änderst du den Regelsatz, gilt das für beide.
+
+Unten stehen jetzt 4 Fehler und 3 Warnungen. Fehler sperren die Ausgabe, Warnungen nicht.
 
 ## 3. Daten korrigieren
 

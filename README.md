@@ -12,10 +12,12 @@ English and German. ([Deutsche Kurzfassung](README.de.md))
 - Spreadsheet-like table: ranges, copy and paste with Excel, multi-column sorting, undo
 - Rules per column (required, characters, length, range, allowed values, unique, format, pattern), as a warning or as an
   error that blocks the output
+- Named rule sets that do not depend on a table: bind one or more to a column, reuse them in other projects, import and
+  export them one by one or together
 - Template editor with syntax highlighting, completion and live preview
 - Variables, substrings and conditions: `%Name%`, `%Number[$-2,$]%`, `/IF … /ELSE … /FI`
 - Several output files per project, optionally split by a column, with selectable encoding and line ending
-- CSV import and export, reusable snippets and rule sets
+- CSV import and export, reusable snippets
 
 ## Try it
 
@@ -51,7 +53,7 @@ Every push to `main` that passes the tests is deployed to GitHub Pages.
 | `examples` | Tutorial files in English and German, checked by tests |
 
 A new rule type is one entry in `RULE_TYPES` (`src/core/rules.ts`). If it has settings of its own, add their fields in
-`src/ui/RulesPanel.tsx`.
+`src/ui/RuleList.tsx`.
 
 ## Origin
 

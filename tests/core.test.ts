@@ -67,9 +67,10 @@ it('reports template problems', () => {
 
 describe('rules', () => {
   const run = (rule: Partial<Rule>, ...values: string[]) => {
-    const column: Column = { id: 'c', name: 'c', rules: [{ id: 'r', severity: 'warning', type: 'required', ...rule }] };
+    const column: Column = { id: 'c', name: 'c', ruleSets: ['s'] };
+    const set = { id: 's', name: 's', rules: [{ id: 'r', severity: 'warning' as const, type: 'required', ...rule }] };
     const rows: Row[] = values.map((value, i) => ({ id: `${i}`, cells: { c: value } }));
-    const result = validate([column], rows);
+    const result = validate([column], [set], rows);
     return result.ruleErrors.size ? 'invalid' : result.issues.map((issue) => values[issue.rowIndex]);
   };
   it.each<[string, Partial<Rule>, string[], string[]]>([
@@ -160,7 +161,8 @@ const file = (patch: Partial<OutputFile>): OutputFile => ({
 });
 const project = (names: string[], rows: string[][], ...outputs: OutputFile[]): Project => ({
   name: 'p', marker: '%', outputs,
-  columns: names.map((name) => ({ id: name, name, rules: [] })),
+  columns: names.map((name) => ({ id: name, name, ruleSets: [] })),
+  ruleSets: [],
   rows: rows.map((cells, i) => ({ id: `${i}`, cells: Object.fromEntries(names.map((n, x) => [n, cells[x]])) })),
 });
 
@@ -215,7 +217,9 @@ describe('output', () => {
   });
   it('survives saving and opening', () => {
     const original = project(['gw', 'ip', 'port'], rows, serial({ encoding: 'windows-1252' }), file({}));
-    original.columns[0].rules = [{ id: 'r', type: 'length', severity: 'error', min: 1, max: 3 }];
+    original.ruleSets = [{ id: 's', name: 'Kurz', rules: [{ id: 'r', type: 'length', severity: 'error', min: 1, max: 3 }] }];
+    original.columns[0].ruleSets = ['s'];
+    original.columns[2].ruleSets = ['s'];
     const saved = serializeProject(original);
     const opened = parseProject(saved);
     expect(serializeProject(opened)).toBe(saved);
@@ -223,6 +227,8 @@ describe('output', () => {
     expect(parseProject(serializeProject(original, false)).rows).toEqual([]);
   });
   it.each(['', '[]', '{}', 'null', '{"format":"rowdini-project","version":2}',
+    '{"format":"rowdini-project","version":3,"table":{"columns":[]},"outputs":[]}',
+    '{"format":"rowdini-project","version":2,"ruleSets":[],"table":{"columns":[{"name":"a","ruleSets":["x"]}]},"outputs":[]}',
     '{"format":"rowdini-project","version":1}',
     '{"format":"rowdini-project","version":1,"table":{"columns":[{"name":"a","rules":[{"type":"values","values":5}]}]},"outputs":[]}',
   ])('rejects a damaged project file: %s', (source) => {

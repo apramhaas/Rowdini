@@ -185,7 +185,7 @@ export function Grid(props: Props) {
         return h('div', { class: 'column-head' }, [
           h('span', { class: 'column-name' }, column.name),
           h('span', { class: 'column-sort' }, arrow),
-          column.rules.length ? h('span', { class: 'column-rules', title: tr('{n} Regeln', { n: column.rules.length }) }, String(column.rules.length)) : null,
+          column.ruleSets.length ? h('span', { class: 'column-rules', title: tr('{n} Regelsätze', { n: column.ruleSets.length }) }, String(column.ruleSets.length)) : null,
           h('button', { class: 'column-menu', type: 'button', tabindex: '-1', 'aria-label': tr('Menü für {name}', { name: column.name }) }, '⋯'),
         ]);
       },

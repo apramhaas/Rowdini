@@ -79,6 +79,18 @@ revo-grid .rgCell.cell-warning { background: var(--warning-bg); }
 .rule { display: grid; gap: 8px; padding: 8px 10px 12px; border-bottom: 1px solid var(--line); }
 .rule-head { display: flex; align-items: center; gap: 8px; }
 .rule-count { flex: 1; font-size: 13px; color: var(--muted); }
+.rule-set { border-bottom: 2px solid var(--line); }
+.rule-set-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.rule-set-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; text-align: left; }
+.rule-set .hint { margin: 0; padding: 8px 10px 0; }
+.rule-add { width: calc(100% - 20px); margin: 8px 10px; }
+.window > footer button { flex: none; }
+.window > footer select { min-width: 0; }
+.bindings { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 8px 10px; border: 0; border-bottom: 1px solid var(--line); }
+.bindings legend { float: left; width: 100%; padding: 0; font-size: 13px; color: var(--muted); }
+.set-state { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; background: var(--warning-bg); }
+.set-state p { width: 100%; margin: 0; }
+.set-state button { border-color: var(--line); }
 .rule-error { padding: 6px 10px; color: var(--error); }
 .field { display: grid; gap: 3px; font-size: 13px; color: var(--muted); }
 .field > * { color: var(--ink); }

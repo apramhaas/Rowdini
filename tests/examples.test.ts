@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { decode, detectEncoding } from '../src/core/encoding';
 import { generate } from '../src/core/generate';
-import { applyRuleSet, parseRuleSets, parseSnippets } from '../src/core/library';
+import { parseRuleSets, parseSnippets } from '../src/core/library';
 import { parseProject } from '../src/core/projectFile';
 import { validate } from '../src/core/rules';
 import { detectSeparator, importTable } from '../src/core/table';
@@ -21,19 +21,25 @@ test.each(SETS)('the tutorial files in examples/$folder match the tutorial', (se
   const text = decode(bytes, detectEncoding(bytes));
   const table = importTable(text, { separator: detectSeparator(text), header: true, skipComments: false });
   expect(table.rows).toHaveLength(12);
-  const [ruleSet] = parseRuleSets(read(`${set.rules}.rowdini-rules.json`));
-  const plain = table.headings.map((name) => ({ id: name, name, rules: [] }));
-  const { columns, applied } = applyRuleSet(plain, ruleSet);
-  expect(applied).toBe(ruleSet.columns.length);
+  const ruleSets = parseRuleSets(read(`${set.rules}.rowdini-rules.json`));
+  // The bindings are the table in the tutorial.
+  const bindings = new Map([...read('Tutorial.md').split('## 2.')[1].split('## 3.')[0].matchAll(/^\| (\w+) \| (.+) \|$/gm)]
+    .slice(1).map((m) => [m[1], m[2].split(', ')]));
+  expect(bindings.size).toBe(5);
+  const columns = table.headings.map((name) => ({
+    id: name, name, ruleSets: (bindings.get(name) ?? []).map((bound) => ruleSets.find((s) => s.name === bound)!.id),
+  }));
   const rows = table.rows.map((cells, i) => ({ id: String(i), cells: Object.fromEntries(columns.map((c, x) => [c.id, cells[x]])) }));
   // The tutorial counts these problems.
-  const { errors, warnings } = validate(columns, rows, '%');
+  const { errors, warnings } = validate(columns, ruleSets, rows, '%');
   expect([errors, warnings]).toEqual([4, 3]);
 
   const project = parseProject(read(`${set.done}.rowdini.json`));
+  expect(project.columns.map((c) => c.ruleSets.map((id) => project.ruleSets.find((s) => s.id === id)!.name)))
+    .toEqual(table.headings.map((name) => bindings.get(name) ?? []));
   const blocks = project.outputs.flatMap((output) => output.blocks.map(({ name, type, text: t }) => ({ name, type, text: t })));
   expect(parseSnippets(read(`${set.snippets}.rowdini-snippets.json`))).toMatchObject(blocks);
-  const checked = validate(project.columns, project.rows, project.marker);
+  const checked = validate(project.columns, project.ruleSets, project.rows, project.marker);
   expect(checked.issues).toEqual([]);
   const result = generate(project);
   expect([result.errors, result.warnings]).toEqual([[], []]);

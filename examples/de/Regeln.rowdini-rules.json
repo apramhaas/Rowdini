@@ -1,82 +1,73 @@
 {
   "format": "rowdini-rule-sets",
-  "version": 1,
+  "version": 2,
   "ruleSets": [
     {
-      "name": "Teilnehmer",
-      "columns": [
+      "name": "Rufnummer",
+      "rules": [
         {
-          "name": "Rufnummer",
-          "rules": [
-            {
-              "type": "required",
-              "severity": "error"
-            },
-            {
-              "type": "format",
-              "severity": "error",
-              "format": "e164",
-              "plus": "forbidden",
-              "message": "Bitte ohne Plus und ohne Leerzeichen eingeben, zum Beispiel 492214710100"
-            },
-            {
-              "type": "unique",
-              "severity": "error"
-            }
-          ]
+          "type": "required",
+          "severity": "error"
         },
         {
-          "name": "Nachname",
-          "rules": [
-            {
-              "type": "required",
-              "severity": "warning"
-            },
-            {
-              "type": "forbidden",
-              "severity": "warning",
-              "chars": "\";"
-            },
-            {
-              "type": "length",
-              "severity": "warning",
-              "max": 20
-            }
-          ]
+          "type": "format",
+          "severity": "error",
+          "format": "e164",
+          "plus": "forbidden",
+          "message": "Bitte ohne Plus und ohne Leerzeichen eingeben, zum Beispiel 492214710100"
         },
         {
-          "name": "Geraet",
-          "rules": [
-            {
-              "type": "values",
-              "severity": "warning",
-              "values": [
-                "Tischtelefon",
-                "Softphone",
-                "Fax"
-              ]
-            }
-          ]
+          "type": "unique",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "Pflichtfeld",
+      "rules": [
+        {
+          "type": "required",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "Kurzer Name",
+      "rules": [
+        {
+          "type": "forbidden",
+          "severity": "warning",
+          "chars": "\";"
         },
         {
-          "name": "Standort",
-          "rules": [
-            {
-              "type": "required",
-              "severity": "error"
-            }
-          ]
-        },
+          "type": "length",
+          "severity": "warning",
+          "max": 20
+        }
+      ]
+    },
+    {
+      "name": "Geräteart",
+      "rules": [
         {
-          "name": "Gruppe",
-          "rules": [
-            {
-              "type": "characters",
-              "severity": "error",
-              "allow": [
-                "digits"
-              ]
-            }
+          "type": "values",
+          "severity": "warning",
+          "values": [
+            "Tischtelefon",
+            "Softphone",
+            "Fax"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nur Ziffern",
+      "rules": [
+        {
+          "type": "characters",
+          "severity": "error",
+          "allow": [
+            "digits"
           ]
         }
       ]

@@ -2,7 +2,7 @@
 
 Rowdini macht aus einer Tabelle Textdateien. Du schreibst eine Vorlage mit Variablen, importierst eine Tabelle und
 erhältst daraus Skripte, Konfigurationsdateien oder Listen, auf Wunsch eine Datei je Wert einer Spalte. Vorher prüft
-Rowdini die Daten mit Regeln, die du für jede Spalte festlegst.
+Rowdini die Daten mit Regelsätzen, die du an Spalten bindest und in anderen Projekten wiederverwendest.
 
 Das Programm läuft vollständig im Browser. Tabellen und Vorlagen verlassen deinen Rechner nicht.
 

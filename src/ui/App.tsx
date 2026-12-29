@@ -1,11 +1,12 @@
 import { APP_ID, APP_NAME, EXTENSIONS } from '../app';
 import { formatNumber, language, tr } from '../i18n';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { applyRuleSet, mergeByName, ruleSetOf, type RuleSet, type Snippet } from '../core/library';
+import { mergeByName, type Snippet } from '../core/library';
 import { generate, templateProblems, type Generated } from '../core/generate';
-import { columnName, emptyProject, newId, rowValues, type Block, type Column, type OutputFile, type Project, type Row, type Rule } from '../core/model';
+import { columnName, emptyProject, newId, rowValues, type Block, type Column, type OutputFile, type Project, type Row, type Rule, type RuleSet } from '../core/model';
 import { parseProject, ProjectFileError, serializeProject } from '../core/projectFile';
 import { validate } from '../core/rules';
+import { availableSets, bindSet, followEdits, removeSet, sameRules, setName, setsOfColumns, unbindSet, updateSets } from '../core/ruleSets';
 import { sortRows, toCsv, type ImportedTable, type SortKey } from '../core/table';
 import { ConditionError, render, renameVariable } from '../core/template';
 import { Menu, NameDialog, type MenuItem } from './Dialogs';
@@ -25,7 +26,11 @@ const ISSUES_SHOWN = 300;
 function loadProject(): Project {
   try {
     const stored = sessionStorage.getItem(STORAGE_KEY);
-    if (stored) return JSON.parse(stored) as Project;
+    if (stored) {
+      const project = JSON.parse(stored);
+      // Stored by version 0.1, when the rules belonged to the columns.
+      return project.ruleSets ? project : { ...project, ...setsOfColumns(project.columns) };
+    }
   } catch {
     // Without storage the program starts empty.
   }
@@ -46,7 +51,7 @@ function move<T>(list: T[], from: number, to: number): T[] {
 
 export function App() {
   const { value: project, change, undo, redo, canUndo, canRedo } = useHistory(loadProject);
-  const { columns, rows, outputs, marker } = project;
+  const { columns, ruleSets, rows, outputs, marker } = project;
   const dark = useDarkMode();
   const save = useSaveFile();
   const [lang, setLang] = useState(language);
@@ -70,7 +75,8 @@ export function App() {
   const [importing, setImporting] = useState(false);
   const [fileId, setFileId] = useState<string | null>(null);
   const [snippets, setSnippetsState] = useState(loadSnippets);
-  const [ruleSets, setRuleSetsState] = useState(loadRuleSets);
+  /** The rule sets of this browser, for all projects. */
+  const [collection, setCollectionState] = useState(loadRuleSets);
   const [snippetsOpen, setSnippetsOpen] = useState(false);
   const [ruleSetsOpen, setRuleSetsOpen] = useState(false);
   /** Output file chosen for the next snippet. Otherwise it is the one of the selected block. */
@@ -93,14 +99,16 @@ export function App() {
     return () => clearTimeout(timer);
   }, [project]);
 
-  const validation = useMemo(() => validate(columns, rows, marker), [columns, rows, marker, lang]);
+  const validation = useMemo(() => validate(columns, ruleSets, rows, marker), [columns, ruleSets, rows, marker, lang]);
   const templates = useMemo(() => templateProblems({ columns, marker, outputs }), [columns, marker, outputs, lang]);
   const names = useMemo(() => columns.map((c) => c.name), [columns]);
   const ruleCounts = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const { ruleId } of validation.issues) if (ruleId) counts.set(ruleId, (counts.get(ruleId) ?? 0) + 1);
+    const add = (key: string) => counts.set(key, (counts.get(key) ?? 0) + 1);
+    for (const { ruleId, columnId } of validation.issues) if (ruleId) add(ruleId), add(`${ruleId} ${columnId}`);
     return counts;
   }, [validation]);
+  const ruleCount = (ruleId: string, columnId?: string) => ruleCounts.get(columnId ? `${ruleId} ${columnId}` : ruleId) ?? 0;
   const problemCount = validation.issues.length + templates.length;
 
   /** Fixed when the filter is switched on, so that rows do not vanish while they are repaired. */
@@ -160,7 +168,7 @@ export function App() {
 
     const allColumns = [...columns];
     while (allColumns.length < at.left + span)
-      allColumns.push({ id: newId('c'), name: columnName(tr('Spalte'), allColumns.map((c) => c.name)), rules: [] });
+      allColumns.push({ id: newId('c'), name: columnName(tr('Spalte'), allColumns.map((c) => c.name)), ruleSets: [] });
     const newRows: Row[] = [];
     const targets = [...shown.rows];
     while (targets.length < at.top + height) {
@@ -211,7 +219,7 @@ export function App() {
   };
 
   const insertColumn = (at: number) => {
-    const column: Column = { id: newId('c'), name: columnName(tr('Spalte'), names), rules: [] };
+    const column: Column = { id: newId('c'), name: columnName(tr('Spalte'), names), ruleSets: [] };
     change((p) => ({ ...p, columns: [...p.columns.slice(0, at), column, ...p.columns.slice(at)] }));
     renameColumn(column);
   };
@@ -230,13 +238,18 @@ export function App() {
             blocks: f.blocks.map((b) => (b.type !== 'simple' ? { ...b, text: rename(b.text) } : b)),
             fileName: f.groupBy ? rename(f.fileName) : f.fileName,
           }));
+          // Under a new id, so that the collection keeps the conditions as they are for other projects.
+          const replaced = new Map(p.ruleSets
+            .map((s): [string, RuleSet] => [s.id, { ...s, id: newId('s'), rules: s.rules.map((r) => (r.when ? { ...r, when: rename(r.when) } : r)) }])
+            .filter(([id, s]) => !sameRules(s, p.ruleSets.find((o) => o.id === id)!)));
           return {
             ...renamed,
             columns: p.columns.map((c) => ({
               ...c,
               name: c.id === column.id ? name : c.name,
-              rules: c.rules.map((r) => (r.when ? { ...r, when: rename(r.when) } : r)),
+              ruleSets: c.ruleSets.map((id) => replaced.get(id)?.id ?? id),
             })),
+            ruleSets: p.ruleSets.map((s) => replaced.get(s.id) ?? s),
           };
         }),
     });
@@ -277,8 +290,56 @@ export function App() {
     setMenu({ x, y, items });
   };
 
-  const setRules = (columnId: string, rules: Rule[], tag?: string) =>
-    change((p) => ({ ...p, columns: p.columns.map((c) => (c.id === columnId ? { ...c, rules } : c)) }), tag);
+  // Rule sets -------------------------------------------------------------
+
+  const setCollection = (next: RuleSet[]) => {
+    setCollectionState(next);
+    warnIfNotStored(storeRuleSets(next));
+  };
+  const before = useRef(ruleSets);
+  useEffect(() => {
+    const next = followEdits(collection, before.current, ruleSets);
+    before.current = ruleSets;
+    if (next !== collection) setCollection(next);
+  }, [ruleSets]);
+
+  const sets = useMemo(() => availableSets(project, collection), [ruleSets, collection]);
+  const setNames = sets.map((s) => s.name);
+  /** Sets that no column has used yet are only in the collection. */
+  const updateSet = (set: RuleSet, patch: Partial<RuleSet>, tag?: string) => {
+    const update = (list: RuleSet[]) => list.map((s) => (s.id === set.id ? { ...s, ...patch } : s));
+    if (ruleSets.some((s) => s.id === set.id)) change((p) => ({ ...p, ruleSets: update(p.ruleSets) }), tag);
+    else setCollection(update(collection));
+  };
+  const setRules = (set: RuleSet, rules: Rule[], tag?: string) => updateSet(set, { rules }, tag);
+  const renameSet = (set: RuleSet) =>
+    setNaming({
+      title: tr('Regelsatz benennen'), value: set.name,
+      save: (name) => updateSet(set, { name: setName(name, setNames.filter((n) => n !== set.name)) }),
+    });
+  const bind = (columnId: string, set: RuleSet) => change((p) => bindSet(p, columnId, set));
+  const unbind = (columnId: string, set: RuleSet) => change((p) => unbindSet(p, columnId, set.id));
+  const createSet = (name: string): RuleSet => {
+    const set = { id: newId('s'), name: setName(name, setNames), rules: [] };
+    setCollection([...collection, set]);
+    return set;
+  };
+  const createSetFor = (column: Column) =>
+    setNaming({ title: tr('Regelsatz benennen'), value: setName(column.name, setNames), save: (name) => bind(column.id, createSet(name)) });
+  const collected = (set: RuleSet) => collection.find((s) => s.name === set.name);
+  const setState = (set: RuleSet) => {
+    const other = collected(set);
+    return !other ? 'missing' : sameRules(set, other) ? 'same' : 'different';
+  };
+  const deleteSet = (set: RuleSet) => {
+    // A different version in the collection stays.
+    setCollection(collection.filter((s) => s.name !== set.name || !sameRules(s, set)));
+    if (ruleSets.some((s) => s.id === set.id)) change((p) => removeSet(p, set.id));
+  };
+  const importSets = (added: RuleSet[]) => {
+    setCollection(mergeByName(collection, added));
+    change((p) => updateSets(p, added));
+  };
 
   // Problems --------------------------------------------------------------
 
@@ -327,17 +388,9 @@ export function App() {
     setSnippetsState(next);
     warnIfNotStored(storeSnippets(next));
   };
-  const setRuleSets = (next: RuleSet[]) => {
-    setRuleSetsState(next);
-    warnIfNotStored(storeRuleSets(next));
-  };
   const saveSnippet = (name: string, { type, text }: Block) => {
     setNotice(tr('„{name}“ gespeichert', { name }));
     setSnippets(mergeByName(snippets, [{ id: newId('s'), name, type, text }]));
-  };
-  const saveRuleSet = (name: string) => {
-    setNotice(tr('„{name}“ gespeichert', { name }));
-    setRuleSets(mergeByName(ruleSets, [ruleSetOf(name, columns)]));
   };
   const snippetTarget = outputs.find((f) => f.id === snippetFileId) ?? file ?? outputs[0];
   const insertSnippet = ({ type, name, text }: Snippet) => {
@@ -482,7 +535,7 @@ export function App() {
       const byPosition = !named && !replace ? columns[i] : undefined;
       const name = columnName(heading || byPosition?.name || `${tr('Spalte')}${i + 1}`, taken);
       taken.push(name);
-      return columns.find((c) => c.name === name) ?? { id: newId('c'), name, rules: [] };
+      return columns.find((c) => c.name === name) ?? { id: newId('c'), name, ruleSets: [] };
     });
     const added = table.rows.map((cells): Row => ({ id: newId('z'), cells: Object.fromEntries(imported.map((c, i) => [c.id, cells[i]])) }));
     // A split by a column that is gone is reported as a template problem.
@@ -616,7 +669,11 @@ export function App() {
       </footer>
 
       {rulesFor && (
-        <RulesPanel columns={columns} columnId={rulesFor} ruleErrors={validation.ruleErrors} counts={ruleCounts} onSelect={setRulesFor} onChange={setRules} onOpenSets={() => setRuleSetsOpen(true)} onClose={() => setRulesFor(null)} />
+        <RulesPanel
+          columns={columns} columnId={rulesFor} sets={sets} ruleErrors={validation.ruleErrors} count={ruleCount}
+          onSelect={setRulesFor} onChange={setRules} onBind={bind} onUnbind={unbind} onCreate={createSetFor}
+          onOpenSets={() => setRuleSetsOpen(true)} onClose={() => setRulesFor(null)}
+        />
       )}
       {menu && <Menu {...menu} onClose={closeMenu} />}
       {naming && <NameDialog key={naming.title + naming.value} title={naming.title} value={naming.value} onSave={naming.save} onClose={() => setNaming(null)} />}
@@ -629,13 +686,11 @@ export function App() {
       )}
       {ruleSetsOpen && (
         <RuleSetsWindow
-          ruleSets={ruleSets} onChange={setRuleSets} saveFile={saveAs}
-          onApply={(set) => {
-            const { applied } = applyRuleSet(columns, set);
-            if (applied) change((p) => ({ ...p, columns: applyRuleSet(p.columns, set).columns }));
-            setNotice(tr('Regeln für {applied} von {n} Spalten übernommen', { applied, n: set.columns.length }));
-          }}
-          onSave={columns.some((c) => c.rules.length) ? saveRuleSet : undefined}
+          sets={sets} columns={columns} ruleErrors={validation.ruleErrors} count={ruleCount} state={setState}
+          onChange={setRules} onRename={renameSet} onBind={bind} onUnbind={unbind}
+          onKeep={(set) => setCollection(mergeByName(collection, [set]))}
+          onFetch={(set) => change((p) => updateSets(p, collection.filter((s) => s.name === set.name)))}
+          onDelete={deleteSet} onImport={importSets} onSave={createSet} saveFile={saveAs}
           onClose={() => setRuleSetsOpen(false)}
         />
       )}
