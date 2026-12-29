@@ -2,7 +2,7 @@ import { tr } from '../i18n';
 import { useState } from 'react';
 import { ENCODINGS } from '../core/encoding';
 import type { Column, Encoding, OutputFile } from '../core/model';
-import { Dialog } from './Dialogs';
+import { Dialog, Form } from './Dialogs';
 
 interface Props {
   file: OutputFile;
@@ -18,10 +18,9 @@ export function FileDialog({ file, columns, marker, onSave, onClose }: Props) {
   const group = columns.find((c) => c.id === draft.groupBy);
   return (
     <Dialog title={tr('Eigenschaften der Ausgabedatei')} onClose={onClose}>
-      <form
+      <Form
         className="import"
-        onSubmit={(e) => {
-          e.preventDefault();
+        onSubmit={() => {
           const { fileName, encoding, lineEnding, groupBy } = draft;
           onSave({ fileName: fileName.trim(), encoding, lineEnding, groupBy });
           onClose();
@@ -66,7 +65,7 @@ export function FileDialog({ file, columns, marker, onSave, onClose }: Props) {
           <button type="button" onClick={onClose}>{tr('Abbrechen')}</button>
           <button type="submit" className="primary">{tr('Übernehmen')}</button>
         </div>
-      </form>
+      </Form>
     </Dialog>
   );
 }

@@ -4,6 +4,7 @@ import { mergeByName, parseRuleSets, parseSnippets, serializeRuleSets, serialize
 import type { Column, Rule, RuleSet } from '../core/model';
 import { ProjectFileError } from '../core/projectFile';
 import { tr } from '../i18n';
+import { Form } from './Dialogs';
 import { FloatingWindow } from './FloatingWindow';
 import { RuleList } from './RuleList';
 
@@ -92,10 +93,9 @@ function ListWindow<T extends { id: string; name: string }>(props: ListWindowPro
         ))}
         {!entries.length && <p className="library-item">{props.empty}</p>}
       </div>
-      {props.create ? <div className="library-new">{props.create}</div> : <form
+      {props.create ? <div className="library-new">{props.create}</div> : <Form
         className="library-new"
-        onSubmit={(e) => {
-          e.preventDefault();
+        onSubmit={() => {
           if (!name.trim() || !onSave) return;
           onSave(name.trim());
           setName('');
@@ -103,7 +103,7 @@ function ListWindow<T extends { id: string; name: string }>(props: ListWindowPro
       >
         <input id={`${id}-name`} aria-label={props.nameLabel} placeholder={props.nameLabel} value={name} onChange={(e) => setName(e.target.value)} />
         <button type="submit" disabled={!name.trim() || !onSave}>{props.saveLabel}</button>
-      </form>}
+      </Form>}
       <footer>
         <span role="status">{note}</span>
         <input ref={opener} id={`${id}-file`} type="file" accept=".json" hidden onChange={(e) => { open(e.target.files?.[0]); e.target.value = ''; }} />
