@@ -4,7 +4,7 @@ import { APP_COMMIT, APP_VERSION } from '../version';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { mergeByName, type Snippet } from '../core/library';
 import { generate, templateProblems, type Generated } from '../core/generate';
-import { columnName, emptyProject, newId, rowValues, type Block, type Column, type OutputFile, type Project, type Row, type Rule, type RuleSet } from '../core/model';
+import { columnName, emptyProject, isTableUntouched, newId, rowValues, type Block, type Column, type OutputFile, type Project, type Row, type Rule, type RuleSet } from '../core/model';
 import { parseProject, ProjectFileError, serializeProject } from '../core/projectFile';
 import { validate } from '../core/rules';
 import { availableSets, bindSet, followEdits, removeSet, sameRules, setName, setsOfColumns, unbindSet, updateSets } from '../core/ruleSets';
@@ -538,7 +538,8 @@ export function App() {
   };
   const newProject = () => show(emptyProject());
   /** Columns are matched by name, so that rules and templates stay in place. */
-  const importRows = (table: ImportedTable, replace: boolean) => {
+  const importRows = (table: ImportedTable, replaceRows: boolean) => {
+    const replace = replaceRows || isTableUntouched(project);
     setSort([]);
     setOnlyProblems(false);
     const taken: string[] = [];

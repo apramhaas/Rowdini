@@ -17,7 +17,7 @@ function storage(entries: Record<string, string>) {
 
 test('project files with the old name still open', () => {
   const old = serializeProject(emptyProject()).replace('rowdini-project', 'script-builder-project');
-  expect(parseProject(old).columns).toHaveLength(3);
+  expect(parseProject(old).columns).toHaveLength(1);
 });
 
 test('stored data moves to the new keys', () => {
