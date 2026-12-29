@@ -1,0 +1,336 @@
+# Rowdini help
+
+[Deutsche Fassung](../de/Hilfe.md) · [Open the program](https://apramhaas.github.io/Rowdini/) · [Tutorial](../../examples/en/Tutorial.md)
+
+This page explains how Rowdini is built up and how its parts work together. If you would rather try something right away, start with the [tutorial](../../examples/en/Tutorial.md).
+
+- [The concept](#the-concept)
+- [Creating projects and output files](#creating-projects-and-output-files)
+- [Managing data](#managing-data)
+- [Rules](#rules)
+- [Macro editor](#macro-editor)
+- [Decisions with /IF](#decisions-with-if)
+- [Snippets](#snippets)
+- [Generating output](#generating-output)
+- [Import and export](#import-and-export)
+- [Keyboard shortcuts](#keyboard-shortcuts)
+
+## The concept
+
+Rowdini fills text templates with the data of a table, much like a mail merge. The result is scripts, configuration files or lists. Before anything is written, rules check the data.
+
+```mermaid
+flowchart LR
+  T[Table] --> R{Rules}
+  R -- errors --> K[Fix the data]
+  K --> T
+  R -- all fine --> V[Templates]
+  B[Snippets] -.-> V
+  V --> A[Output files]
+```
+
+![The table at the top, the output files at the bottom left, the macro editor in the middle, the preview on the right](overview.png)
+
+| Term | Meaning |
+| --- | --- |
+| Project | Everything together: the table, the bound rule sets and the output files with their templates. It is saved as one file. |
+| Table | Your data. Every column is available as a variable in the templates. |
+| Output file | A text file that Rowdini generates. It consists of one or more blocks. |
+| Block | A piece of template, the macro. Its type decides how often it is written. |
+| Snippet | A block that you keep for other projects. |
+| Rule set | Named rules that you bind to any number of columns. |
+
+The program runs entirely in the browser. Tables and templates never leave your computer.
+
+## Creating projects and output files
+
+### Project
+
+An empty project is there when you start. Create another one with **File ▾ → New project**. Change its name with **File ▾ → Rename project …**. The name is also used as the file name when you save.
+
+> [!IMPORTANT]
+> Save your project as a file with **Ctrl+S**. The browser only remembers its state while the tab is open. Once the tab is closed, a project that was not saved is lost.
+
+### Output file
+
+1. Click **+ Output file** at the bottom left.
+2. Click the name of the new file. Its properties open.
+3. Enter the file name with its extension, for example `Subscribers.txt`, and click **Apply**.
+
+| Property | Meaning |
+| --- | --- |
+| **File name** | Name of the generated file. If the file is split, the name may contain variables. |
+| **Split** | A single file, or one file per value of a column |
+| **Encoding** | UTF-8, UTF-8 with BOM, UTF-16 LE or Windows-1252 (ANSI) |
+| **Line ending** | LF for Linux, CRLF for Windows |
+
+### One file per value
+
+**Split** turns one template into a whole series. If you choose the column “Site” and the file name `Phones-%Site%.txt`, you get `Phones-North.txt`, `Phones-South.txt` and so on. Each file contains only the rows of its site. Without a variable in the file name, the files are numbered. Rows without a value in this column are not written to any file, and Rowdini warns you about them.
+
+### Blocks
+
+Add blocks from the menu **⋯** of an output file. They are written from top to bottom.
+
+| Type | Is written | Typical use |
+| --- | --- | --- |
+| Simple | once per file, exactly as entered | headers and footers |
+| Repeated | once for every table row | the actual commands |
+| Series field | once per file of a series, with the values of the first row of that file | a heading with the site |
+
+In a simple block, variables, conditions and comments are **not** evaluated. A series field is only available in split files.
+
+The menu **⋯** of a block changes its name, type and position, or deletes it.
+
+## Managing data
+
+The table works much like Excel.
+
+| Task | How to do it |
+| --- | --- |
+| Change a cell | Select it and type |
+| Copy from Excel | Copy the range in Excel, select the target cell, press **Ctrl+V**. Missing rows and columns are created. |
+| Add a row or column | Icons in the toolbar |
+| Insert or delete rows | Right-click the row, also for several selected rows |
+| Rename, insert, move or delete a column | Menu **⋯** in the column heading |
+| Sort | Click the column heading, click again to reverse the order. Shift+click adds more columns. |
+| Delete all rows | **File ▾ → Delete all table rows**. Columns and rules stay. |
+| Undo | **Ctrl+Z**, redo with **Ctrl+Y** |
+
+Good to know:
+
+- Column names consist of letters, digits, `_` and `-`. Rowdini replaces other characters with `_`.
+- When you rename a column, Rowdini updates the variables in the templates, file names and rule conditions of the project.
+- Sorting really changes the order of the rows, so it also changes the order in the output.
+
+## Rules
+
+Rules find errors in the data before they end up in a file. They are kept in rule sets. A rule set contains no column names, so it fits any table. You can bind it to several columns, and a column can have several rule sets.
+
+![The Rules window with a bound rule set](rules.png)
+
+### Creating and binding a rule set
+
+1. Choose **File ▾ → Rule sets …** and click **+ New rule set**.
+2. Enter a name and add rules with **+ Add rule …**.
+3. Under **Bound to**, tick the columns the rule set applies to.
+
+Or start from the column: click **Rules**, choose the column at the top and the rule set at the bottom under **+ Bind rule set …**. **Unbind** removes the connection, the rule set is kept.
+
+A change to a rule set applies to all columns it is bound to.
+
+### Rule types
+
+| Rule | Checks |
+| --- | --- |
+| **Required** | The cell must not be empty. |
+| **Character types** | Only digits, only letters or both, plus individual other characters |
+| **Forbidden characters** | Certain characters must not occur, optionally umlauts and ß too. |
+| **Length** | Smallest and largest number of characters |
+| **Value range** | A number between minimum and maximum |
+| **Allowed values** | Only values from your list |
+| **Unique** | Every value may occur only once in the column. |
+| **Format** | E.164 number, IPv4 address, host name or MAC address |
+| **Pattern** | The whole value must match a regular expression, for example `Port\d{2}`. |
+
+Only **Required** objects to empty cells. Spaces at the start or end of a cell are always reported, even without a rule.
+
+### Warning or error
+
+Every rule starts as a **Warning**. It points something out but does not stop you. If you set it to **Error**, it blocks the output until the data is right.
+
+### Message and condition
+
+Under **Message and condition** you replace the message with your own text. With **Check only if**, the rule applies only to matching rows. The notation is the same as for [/IF](#decisions-with-if), just without the `/IF`:
+
+```text
+%Device% == "Deskphone"
+```
+
+### Fixing problems
+
+Affected cells are highlighted. **F8** jumps to the next problem. The list **Problems** gives the reason, and a click takes you to the cell. **Only rows with problems** in the status bar hides everything else.
+
+### Collection and project
+
+Your rule sets are kept in a collection in the browser and can be chosen in every project. Binding puts a copy into the project, so that the project file is complete for other people too. If the two versions differ, Rowdini never overwrites anything by itself. In the opened rule set you then decide between **Copy to the collection** and **Use the version of the collection**.
+
+## Macro editor
+
+Click a block on the left to edit its template. Variables, conditions and comments are coloured, errors are underlined. After `%` the editor suggests the columns, after `/` at the start of a line the commands. The **Preview** immediately shows the result for the selected table row.
+
+![A template with a condition, next to it the preview](macro-editor.png)
+
+| Notation | Meaning |
+| --- | --- |
+| `%FirstName%` | Value of the column “FirstName”. Upper and lower case matter. |
+| `%Number[0,1]%` | Part of the value, see below |
+| `%%` | A percent sign |
+| `// Text` | Comment, does not appear in the output. It begins at the start of a line or after a space, so `http://` is not a comment. |
+| `\//` | Two slashes that should appear in the output |
+| `/IF`, `/ELSE`, `/FI` | [Decisions](#decisions-with-if) |
+
+### Part of a value
+
+The square brackets hold the first and the last position. Both are included. Counting starts at 0, `$` is the last position. Examples for the number `492214710100`:
+
+| Notation | Result | Meaning |
+| --- | --- | --- |
+| `%Number[0,1]%` | `49` | the first two characters |
+| `%Number[2,4]%` | `221` | the third to fifth character |
+| `%Number[2,$]%` | `2214710100` | everything from the third character on |
+| `%Number[$-2,$]%` | `100` | the last three characters |
+
+## Decisions with /IF
+
+With `/IF` you write text only if a condition is met. `/ELSE` starts the other case and may be left out. `/FI` ends the decision. Each of the three commands stands on a line of its own, which does not appear in the output.
+
+<!-- example: Number=492214710100 Group=1 -->
+
+```text
+ADD USER number="%Number%"
+/IF %Group% > 0
+ADD MEMBER number="%Number%" group=%Group%
+/ELSE
+# %Number% is not in any group
+/FI
+```
+
+For a row with the number 492214710100 and the group 1, the result is:
+
+```text
+ADD USER number="492214710100"
+ADD MEMBER number="492214710100" group=1
+```
+
+### Comparisons
+
+| Sign | Is met if |
+| --- | --- |
+| `==` | both texts are exactly the same |
+| `!=` | they differ |
+| `>` `<` | the left number is greater or less |
+| `>=` `<=` | the left number is greater or equal, less or equal |
+
+- Check for an empty cell with `%Group% == ""`, for a filled one with `%Group% != ""`.
+- `==` and `!=` compare text, so `01` and `1` are different.
+- Greater and less need numbers, decimals with a point. Text there blocks the output, and Rowdini names the row. If one side is empty, the comparison is not met.
+- Parts of a value work too: `/IF %Number[0,1]% == "49"`.
+
+### Several cases
+
+For more than two cases, put another decision into the `/ELSE` branch. Every `/IF` needs its own `/FI`.
+
+```mermaid
+flowchart TD
+  A{Device is a fax?} -- yes --> B[No phone needed]
+  A -- no --> C{Device is a softphone?}
+  C -- yes --> D[Assign a licence]
+  C -- no --> E[Create a phone]
+```
+
+<!-- example: Number=492214710101 Device=Softphone -->
+
+```text
+/IF %Device% == "Fax"
+# %Number% needs no phone
+/ELSE
+    /IF %Device% == "Softphone"
+ADD LICENSE number="%Number%"
+    /ELSE
+ADD PHONE number="%Number%" type="%Device%"
+    /FI
+/FI
+```
+
+For the number 492214710101 with a softphone, the result is:
+
+```text
+ADD LICENSE number="492214710101"
+```
+
+You may indent the commands to make them easier to read. Indentation in the text, however, appears in the output.
+
+### And, or
+
+A condition contains exactly one comparison. For “and”, nest two decisions:
+
+<!-- example: Number=492214710100 Site=North Group=1 -->
+
+```text
+/IF %Site% == "North"
+/IF %Group% == "1"
+ADD MANAGER number="%Number%"
+/FI
+/FI
+```
+
+```text
+ADD MANAGER number="492214710100"
+```
+
+For “or” with two values of the same column, write two decisions with the same text one after the other. As both are never met at once, the text appears at most once.
+
+## Snippets
+
+A snippet is a template that you can reuse in every project. Rowdini stores snippets in the browser, independent of the project.
+
+- **Save:** choose **Save as snippet …** from the menu **⋯** of a block, or click **Save current block** in the **Snippets** window. A snippet of the same name is replaced.
+- **Insert:** open **File ▾ → Snippets …** and click **Insert**. The title of the window names the output file that receives the block. To choose the target yourself, use **Insert snippet …** in the menu of the output file.
+
+What you insert is a copy. If you change it, the snippet stays as it is, and vice versa. In a file that is not split, a series field becomes a repeated block. If a snippet uses a column that your table does not have, the editor shows this as an error.
+
+## Generating output
+
+Click **Generate output** or press **Ctrl+Enter**.
+
+- Errors in the table, rules or templates block the output. **Show problems** takes you to the list.
+- If there are warnings, you decide with **Generate anyway**.
+- Otherwise you see the finished files and can copy or save them, several at once with **Save all as ZIP**. Chrome and Edge also offer **Save to folder …**.
+
+## Import and export
+
+| Content | Import | Export | File |
+| --- | --- | --- | --- |
+| Project | **File ▾ → Open project …** | **File ▾ → Save project** | `.rowdini.json` |
+| Project without rows | like a project | **File ▾ → Save without table data** | `.rowdini.json` |
+| Table | **File ▾ → Import table …** | **File ▾ → Export table as CSV** | `.csv`, `.txt`, `.tsv` |
+| Snippets | **Snippets** window, **Import …** | **Export** in the same window | `.rowdini-snippets.json` |
+| Rule sets | **Rule sets** window, **Import …** | **Export** in the same window, all of them or a single one from the opened rule set | `.rowdini-rules.json` |
+
+Without table data, a project makes a good template for others, because it contains no personal data from the table.
+
+When you import snippets and rule sets, an entry replaces the existing one of the same name. For rule sets this includes the copy in the open project.
+
+> [!TIP]
+> Collections belong to this browser. Export them as a backup or to share them with your team. If you clear the browser data, they are gone.
+
+### Importing a table
+
+![Import with preview](import.png)
+
+Choose a file or paste text. Rowdini detects separator and encoding, and the preview shows the result. Save Excel files as CSV first, or copy the range straight into the table.
+
+Rowdini matches columns by their **name**. If a new table arrives with the same headings, rules and templates stay in place.
+
+| Situation | Result |
+| --- | --- |
+| **Replace existing rows** is ticked | Afterwards the table consists only of the imported columns and rows. |
+| **Replace existing rows** is not ticked | New rows are added at the bottom, new columns on the right. |
+| The table has no rows | All existing columns stay, even those missing from the import. |
+
+To read in corrected data, first choose **File ▾ → Delete all table rows** and then import. That way no column is lost together with its rules. This is also the right way for files without headings: Rowdini then matches their columns by position.
+
+## Keyboard shortcuts
+
+| Key | Effect |
+| --- | --- |
+| Ctrl+S | Save project |
+| Ctrl+O | Open project |
+| Ctrl+Enter | Generate output |
+| Ctrl+Z, Ctrl+Y | Undo, redo |
+| F8 | Next problem |
+
+On a Mac, use the Command key instead of Ctrl.
+
+Is something missing or wrong? Open an [issue on GitHub](https://github.com/apramhaas/Rowdini/issues).

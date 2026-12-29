@@ -31,7 +31,8 @@ To run it yourself with [Node.js](https://nodejs.org) 22.12 or newer:
 
 `npm run build` writes the whole program to a single file, `dist/index.html`, that also works without a server.
 
-New here? Follow the [tutorial](examples/en/Tutorial.md). It comes with a small table, rules and templates.
+New here? Follow the [tutorial](examples/en/Tutorial.md). It comes with a small table, rules and templates. The
+[help page](docs/en/Help.md) explains the concept, the rules and the template language. **Help** in the program opens it.
 
 ## Browsers
 
@@ -55,6 +56,7 @@ pull request that brings the change, with `npm version <patch|minor|major> --no-
 | `src/ui` | User interface with React, RevoGrid and CodeMirror 6 |
 | `src/app.ts` | Name, file extensions |
 | `src/en.ts` | English texts. The German texts are in the code as `tr('…')`; a test reports missing translations |
+| `docs` | Help page in English and German, linked in the program. Tests check its examples and labels |
 | `examples` | Tutorial files in English and German, checked by tests |
 
 A new rule type is one entry in `RULE_TYPES` (`src/core/rules.ts`). If it has settings of its own, add their fields in

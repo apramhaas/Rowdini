@@ -10,3 +10,8 @@ export const EXTENSIONS = {
   snippets: '.rowdini-snippets.json',
   ruleSets: '.rowdini-rules.json',
 };
+/** Help pages by language. GitHub shows the Markdown files of the main branch. */
+export const HELP_URL = {
+  de: 'https://github.com/apramhaas/Rowdini/blob/main/docs/de/Hilfe.md',
+  en: 'https://github.com/apramhaas/Rowdini/blob/main/docs/en/Help.md',
+};

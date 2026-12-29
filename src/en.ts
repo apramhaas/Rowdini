@@ -36,6 +36,8 @@ export const EN: Record<string, string> = {
   'Prüfregeln': 'Rules',
   'Ausgabe erzeugen': 'Generate output',
   'Strg+Enter': 'Ctrl+Enter',
+  'Hilfe': 'Help',
+  'Öffnet die Hilfe auf GitHub': 'Opens the help on GitHub',
   '„{name}“ gespeichert': '“{name}” saved',
   '„{name}“ geöffnet': '“{name}” opened',
   'Speichern ist in dieser Ansicht nicht möglich.': 'Saving is not possible in this view.',
