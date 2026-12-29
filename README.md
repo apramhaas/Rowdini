@@ -18,6 +18,7 @@ English and German. ([Deutsche Kurzfassung](README.de.md))
 - Variables, substrings and conditions: `%Name%`, `%Number[$-2,$]%`, `/IF … /ELSE … /FI`
 - Several output files per project, optionally split by a column, with selectable encoding and line ending
 - CSV import and export, reusable snippets
+- Delete all rows at once and import corrected data: columns and their rules stay
 
 ## Try it
 

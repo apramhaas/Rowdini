@@ -23,6 +23,8 @@ export const EN: Record<string, string> = {
   'Projekt benennen': 'Name the project',
   'Tabelle importieren …': 'Import table …',
   'Tabelle als CSV exportieren': 'Export table as CSV',
+  'Alle Tabellenzeilen löschen': 'Delete all table rows',
+  'Alle Zeilen gelöscht, Spalten und Regeln bleiben': 'All rows deleted, columns and rules stay',
   'Bausteine …': 'Snippets …',
   'Regelsätze …': 'Rule sets …',
   'Rückgängig': 'Undo',
