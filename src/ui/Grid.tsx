@@ -4,6 +4,7 @@ import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react
 import type { Column, Row } from '../core/model';
 import type { Validation } from '../core/rules';
 import type { Found, Search } from '../core/search';
+import { fillArea, type Area } from '../core/series';
 import { parseClipboard, type SortKey } from '../core/table';
 
 defineCustomElements();
@@ -14,13 +15,8 @@ export interface CellChange {
   value: string;
 }
 
-export interface Selection {
-  /** Position among the shown rows and columns, both ends included. */
-  top: number;
-  bottom: number;
-  left: number;
-  right: number;
-}
+/** Position among the shown rows and columns. */
+export type Selection = Area;
 
 export interface GridHandle {
   focusCell: (row: number, column: number) => void;
@@ -48,6 +44,8 @@ interface Props {
   /** The found cell that is current. */
   marked?: Found;
   onEdit: (changes: CellChange[]) => void;
+  /** Cells filled by dragging the corner of the selection. */
+  onFill: (changes: CellChange[], copied: boolean) => void;
   onPaste: (data: string[][], at: Selection) => void;
   onSort: (columnId: string, add: boolean) => void;
   onFocus: (row: number, column: number) => void;
@@ -123,8 +121,26 @@ export function Grid(props: Props) {
       const { model, prop, val } = event.detail;
       latest.current.onEdit([{ rowId: model.__id, columnId: String(prop), value: String(val ?? '') }]);
     });
+    // Ctrl may be pressed or released until the mouse button is released.
+    let copy = false;
+    const trackCopy = (event: MouseEvent) => {
+      copy = event.ctrlKey || event.metaKey || event.altKey;
+    };
+    window.addEventListener('mousemove', trackCopy, true);
+    window.addEventListener('mouseup', trackCopy, true);
+
     on('beforerangeedit', (event) => {
       event.preventDefault();
+      const { oldRange, newRange } = event.detail;
+      // Emptying a range reports the same range twice.
+      if (oldRange && newRange && ['x', 'y', 'x1', 'y1'].some((k) => oldRange[k] !== newRange[k])) {
+        const { rows: shown, columns: all, onFill } = latest.current;
+        const area = ({ x, y, x1, y1 }: { x: number; y: number; x1: number; y1: number }): Area => ({ top: y, bottom: y1, left: x, right: x1 });
+        const filled = fillArea((row, column) => shown[row]?.cells[all[column]?.id] ?? '', area(oldRange), area(newRange), copy)
+          .filter(({ row, column }) => shown[row] && all[column]);
+        onFill(filled.map(({ row, column, value }) => ({ rowId: shown[row].id, columnId: all[column].id, value })), copy);
+        return;
+      }
       const changes: CellChange[] = [];
       for (const [index, cells] of Object.entries(event.detail.data as Record<string, Model>)) {
         const row = latest.current.rows[Number(index)];
@@ -229,6 +245,8 @@ export function Grid(props: Props) {
     });
     return () => {
       document.removeEventListener('paste', pasteIntoEmpty, true);
+      window.removeEventListener('mousemove', trackCopy, true);
+      window.removeEventListener('mouseup', trackCopy, true);
       element.remove();
     };
   }, []);

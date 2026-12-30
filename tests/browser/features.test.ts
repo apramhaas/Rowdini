@@ -128,4 +128,43 @@ inBrowsers((page) => {
       await shows([['1', '9'], ['1', '2']]);
     });
   });
+
+  describe('filling a series', () => {
+    /** Drags the corner of the selection to a cell. */
+    const dragCorner = async (row: number, column: number, copy = false) => {
+      const { driver } = page();
+      const target = await driver.executeScript<never>(
+        'return [...document.querySelectorAll(arguments[0])].find((e) => !e.closest(".rowHeaders"))', `.rgCell[data-rgrow="${row}"][data-rgcol="${column}"]`);
+      await driver.actions().move({ origin: await page().find('.autofill-handle') }).press().perform();
+      if (copy) await driver.actions().keyDown(Key.CONTROL).perform();
+      await driver.actions().move({ origin: target, duration: 200 }).pause(100).release().perform();
+      if (copy) await driver.actions().keyUp(Key.CONTROL).perform();
+    };
+
+    test('dragging the corner of a cell counts up, as one undo step', async () => {
+      const p = page();
+      await p.importText('Port;Ort\nPort01;Wien\nx;Graz\ny;Linz\n');
+      await p.clickCell(0, 0);
+      await dragCorner(2, 0);
+      await shows([['Port01', 'Wien'], ['Port02', 'Graz'], ['Port03', 'Linz']]);
+      await p.click('Rückgängig');
+      await shows([['Port01', 'Wien'], ['x', 'Graz'], ['y', 'Linz']]);
+    });
+
+    test('Ctrl copies instead', async () => {
+      const p = page();
+      await p.importText('Port;Ort\nPort01;Wien\nx;Graz\ny;Linz\n');
+      await p.clickCell(0, 0);
+      await dragCorner(2, 0, true);
+      await shows([['Port01', 'Wien'], ['Port01', 'Graz'], ['Port01', 'Linz']]);
+    });
+
+    test('Delete still empties a range', async () => {
+      const p = page();
+      await p.importText('Port;Ort\nPort01;Wien\nPort02;Graz\n');
+      await p.clickRowNumber(0);
+      await p.type(Key.DELETE);
+      await shows([['', ''], ['Port02', 'Graz']]);
+    });
+  });
 });

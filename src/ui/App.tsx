@@ -196,6 +196,11 @@ export function App() {
       return changed ? { ...base, rows: nextRows } : p;
     });
 
+  const fill = (changes: CellChange[], copied: boolean) => {
+    setCells(changes);
+    if (!copied) setNotice(tr('Ausgefüllt. Mit gedrückter Strg-Taste wird nur kopiert.'));
+  };
+
   const paste = (data: string[][], at: Selection) => {
     const width = Math.max(...data.map((line) => line.length));
     const single = data.length === 1 && width === 1;
@@ -721,7 +726,7 @@ export function App() {
           <Grid
             ref={grid} columns={columns} rows={shown.rows} numbers={shown.numbers} validation={validation} sort={sort} dark={dark}
             search={search} searchColumnId={searchedColumn?.id} marked={foundIndex < 0 ? undefined : found[foundIndex]}
-            onEdit={setCells} onPaste={paste} onSort={toggleSort} onMenu={openGridMenu}
+            onEdit={setCells} onFill={fill} onPaste={paste} onSort={toggleSort} onMenu={openGridMenu}
             onFocus={(row, column) => setFocus({ row, column })}
           />
         </section>

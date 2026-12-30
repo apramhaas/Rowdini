@@ -62,6 +62,7 @@ export const EN: Record<string, string> = {
   'Nach rechts verschieben': 'Move right',
   'Spalte löschen': 'Delete column',
   '{n} Regelsätze': '{n} rule sets',
+  'Ausgefüllt. Mit gedrückter Strg-Taste wird nur kopiert.': 'Filled. Hold Ctrl while dragging to copy only.',
 
   // Search
   'Suchen und ersetzen': 'Find and replace',
