@@ -19,7 +19,6 @@ import { loadRuleSets, loadSnippets, RuleSetsWindow, SnippetsWindow, storeRuleSe
 import { ImportDialog } from './ImportDialog';
 import { OutputDialog } from './OutputDialog';
 import { applyLanguage, useDarkMode, useSaveFile } from './platform';
-import { RulesPanel } from './RulesPanel';
 import { TemplateEditor } from './TemplateEditor';
 import { useHistory } from './useHistory';
 import { Icon } from './icons';
@@ -70,7 +69,6 @@ export function App() {
   const [focus, setFocus] = useState({ row: 0, column: 0 });
   const [sort, setSort] = useState<SortKey[]>([]);
   const [onlyProblems, setOnlyProblems] = useState(false);
-  const [rulesFor, setRulesFor] = useState<string | null>(null);
   const [blockId, setBlockId] = useState(() => outputs[0]?.blocks.at(-1)?.id);
   const [pane, setPane] = useState<'preview' | 'problems'>('preview');
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
@@ -84,6 +82,12 @@ export function App() {
   const [collection, setCollectionState] = useState(loadRuleSets);
   const [snippetsOpen, setSnippetsOpen] = useState(false);
   const [ruleSetsOpen, setRuleSetsOpen] = useState(false);
+  /** The rule set shown in the window. Without one it lists all of them. */
+  const [ruleSetId, setRuleSetId] = useState<string | null>(null);
+  const openRuleSets = (id: string | null = null) => {
+    setRuleSetId(id);
+    setRuleSetsOpen(true);
+  };
   /** Output file chosen for the next snippet. Otherwise it is the one of the selected block. */
   const [snippetFileId, setSnippetFileId] = useState<string | null>(null);
   useEffect(() => setSnippetFileId(null), [blockId]);
@@ -109,11 +113,10 @@ export function App() {
   const names = useMemo(() => columns.map((c) => c.name), [columns]);
   const ruleCounts = useMemo(() => {
     const counts = new Map<string, number>();
-    const add = (key: string) => counts.set(key, (counts.get(key) ?? 0) + 1);
-    for (const { ruleId, columnId } of validation.issues) if (ruleId) add(ruleId), add(`${ruleId} ${columnId}`);
+    for (const { ruleId } of validation.issues) if (ruleId) counts.set(ruleId, (counts.get(ruleId) ?? 0) + 1);
     return counts;
   }, [validation]);
-  const ruleCount = (ruleId: string, columnId?: string) => ruleCounts.get(columnId ? `${ruleId} ${columnId}` : ruleId) ?? 0;
+  const ruleCount = (ruleId: string) => ruleCounts.get(ruleId) ?? 0;
   const problemCount = validation.issues.length + templates.length;
 
   /** Fixed when the filter is switched on, so that rows do not vanish while they are repaired. */
@@ -287,7 +290,9 @@ export function App() {
     if (target && column !== undefined) {
       if (items.length) items.push('-');
       items.push(
-        { label: tr('Regeln für „{name}“ …', { name: target.name }), run: () => setRulesFor(target.id) },
+        ...ruleSets.filter((s) => target.ruleSets.includes(s.id)).map((s): MenuItem => (
+          { label: tr('Regelsatz „{name}“ …', { name: s.name }), run: () => openRuleSets(s.id) })),
+        { label: tr('Regelsätze …'), run: () => openRuleSets() },
         { label: tr('Spalte umbenennen …'), run: () => renameColumn(target) },
         '-',
         { label: tr('Aufsteigend sortieren'), run: () => applySort([{ columnId: target.id, direction: 'asc' }]) },
@@ -529,7 +534,6 @@ export function App() {
   const show = (next: Project) => {
     setSort([]);
     setOnlyProblems(false);
-    setRulesFor(null);
     setFocus({ row: 0, column: 0 });
     change(() => next);
     setBlockId(next.outputs[0]?.blocks[0]?.id);
@@ -593,7 +597,7 @@ export function App() {
           { label: tr('Alle Tabellenzeilen löschen'), disabled: !rows.length, run: deleteAllRows },
           '-',
           { label: tr('Bausteine …'), run: () => setSnippetsOpen(true) },
-          { label: tr('Regelsätze …'), run: () => setRuleSetsOpen(true) },
+          { label: tr('Regelsätze …'), run: () => openRuleSets() },
           '-',
           { label: lang === 'de' ? 'Switch to English' : 'Auf Deutsch umstellen', run: switchLanguage },
           { label: tr('Über {name} …', { name: APP_NAME }), run: () => setAboutOpen(true) },
@@ -603,7 +607,7 @@ export function App() {
         <i />
         <button type="button" className="tool" onClick={appendRow} aria-label={tr('Zeile am Ende anfügen')} title={tr('Zeile am Ende anfügen')}><Icon name="addRow" /></button>
         <button type="button" className="tool" onClick={() => insertColumn(columns.length)} aria-label={tr('Spalte am Ende anfügen')} title={tr('Spalte am Ende anfügen')}><Icon name="addColumn" /></button>
-        <button type="button" aria-pressed={!!rulesFor} onClick={() => setRulesFor(rulesFor ? null : (columns[focus.column] ?? columns[0]).id)}>{tr('Prüfregeln')}</button>
+        <button type="button" aria-pressed={ruleSetsOpen} onClick={() => (ruleSetsOpen ? setRuleSetsOpen(false) : openRuleSets())}>{tr('Regelsätze')}</button>
         <span className="spacer" />
         <a className="button" href={HELP_URL[lang]} target="_blank" rel="noopener" title={tr('Öffnet die Hilfe auf GitHub')}>{tr('Hilfe')}</a>
         <button type="button" className="primary" title={tr('Strg+Enter')} onClick={showOutput}>{tr('Ausgabe erzeugen')}</button>
@@ -614,10 +618,7 @@ export function App() {
           <Grid
             ref={grid} columns={columns} rows={shown.rows} numbers={shown.numbers} validation={validation} sort={sort} dark={dark}
             onEdit={setCells} onPaste={paste} onSort={toggleSort} onMenu={openGridMenu}
-            onFocus={(row, column) => {
-              setFocus({ row, column });
-              if (rulesFor && columns[column]) setRulesFor(columns[column].id);
-            }}
+            onFocus={(row, column) => setFocus({ row, column })}
           />
         </section>
         <div className="splitter horizontal" onPointerDown={(e) => drag(e, true)} />
@@ -692,13 +693,6 @@ export function App() {
         <span className="version" title={APP_COMMIT && tr('Softwarestand {commit}', { commit: APP_COMMIT })}>{tr('Version {version}', { version: APP_VERSION })}</span>
       </footer>
 
-      {rulesFor && (
-        <RulesPanel
-          columns={columns} columnId={rulesFor} sets={sets} ruleErrors={validation.ruleErrors} count={ruleCount}
-          onSelect={setRulesFor} onChange={setRules} onBind={bind} onUnbind={unbind}
-          onOpenSets={() => setRuleSetsOpen(true)} onClose={() => setRulesFor(null)}
-        />
-      )}
       {menu && <Menu {...menu} onClose={closeMenu} />}
       {naming && <NameDialog key={naming.title + naming.value} title={naming.title} value={naming.value} onSave={naming.save} onClose={() => setNaming(null)} />}
       {snippetsOpen && (
@@ -710,7 +704,7 @@ export function App() {
       )}
       {ruleSetsOpen && (
         <RuleSetsWindow
-          sets={sets} columns={columns} ruleErrors={validation.ruleErrors} count={ruleCount} state={setState}
+          sets={sets} openId={ruleSetId} onOpen={setRuleSetId} columns={columns} ruleErrors={validation.ruleErrors} count={ruleCount} state={setState}
           onChange={setRules} onRename={renameSet} onBind={bind} onUnbind={unbind}
           onKeep={(set) => setCollection(mergeByName(collection, [set]))}
           onFetch={(set) => change((p) => updateSets(p, collection.filter((s) => s.name === set.name)))}

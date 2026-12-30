@@ -1,7 +1,7 @@
 import { tr } from '../i18n';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
-interface Size {
+export interface Size {
   width: number;
   height: number;
 }
@@ -49,7 +49,7 @@ interface Props {
   storageKey: string;
   title: ReactNode;
   /** The size when the window opens the first time. */
-  size?: Size;
+  size: Size;
   children: ReactNode;
   onClose: () => void;
 }
@@ -60,7 +60,7 @@ let topLayer = 20;
 /** A window inside the page. The rest of the page stays usable while it is open. */
 export function FloatingWindow({ label, storageKey, title, size, children, onClose }: Props) {
   const [box, setBox] = useState<Box>(() =>
-    centered(load(storageKey) ?? size ?? { width: 350, height: innerHeight * 0.54 - 64 }));
+    centered(load(storageKey) ?? size));
   const { width, height } = box;
   const [layer, setLayer] = useState(() => ++topLayer);
   const raise = () => setLayer((own) => (own === topLayer ? own : ++topLayer));

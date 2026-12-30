@@ -5,7 +5,7 @@ import type { Column, Rule, RuleSet } from '../core/model';
 import { ProjectFileError } from '../core/projectFile';
 import { tr } from '../i18n';
 import { Form } from './Dialogs';
-import { FloatingWindow } from './FloatingWindow';
+import { FloatingWindow, type Size } from './FloatingWindow';
 import { RuleList } from './RuleList';
 
 function load<T>(key: string, parse: (source: string) => T[]): T[] {
@@ -38,6 +38,7 @@ interface ListWindowProps<T> {
   id: string;
   label: string;
   title: string;
+  size: Size;
   entries: T[];
   empty: string;
   details: (entry: T) => ReactNode;
@@ -80,7 +81,7 @@ function ListWindow<T extends { id: string; name: string }>(props: ListWindowPro
 
   return (
     <FloatingWindow
-      label={label} storageKey={`${APP_ID}-${id}-window`} size={{ width: 440, height: 400 }}
+      label={label} storageKey={`${APP_ID}-${id}-window`} size={props.size}
       title={<strong className="window-title">{props.title}</strong>} onClose={props.onClose}
     >
       {props.children ?? <><div className="library">
@@ -128,7 +129,7 @@ interface SnippetsProps {
 export function SnippetsWindow({ snippets, target, onInsert, onChange, ...rest }: SnippetsProps) {
   return (
     <ListWindow
-      {...rest} id="snippets" label={tr('Bausteine')} entries={snippets}
+      {...rest} id="snippets" size={{ width: 440, height: 400 }} label={tr('Bausteine')} entries={snippets}
       title={target ? tr('Bausteine, Einfügen in {file}', { file: target }) : tr('Bausteine')}
       empty={tr('Noch keine Bausteine.')} action={tr('Einfügen')} onAction={onInsert}
       onDelete={(s) => onChange(snippets.filter((x) => x !== s))} onImport={(added) => onChange(mergeByName(snippets, added))}
@@ -142,6 +143,9 @@ export function SnippetsWindow({ snippets, target, onInsert, onChange, ...rest }
 interface RuleSetsProps {
   /** Rule sets of the project and of the collection. */
   sets: RuleSet[];
+  /** The set to edit. Without one the window lists all sets. */
+  openId: string | null;
+  onOpen: (id: string | null) => void;
   columns: Column[];
   ruleErrors: Map<string, string>;
   count: (ruleId: string) => number;
@@ -163,24 +167,23 @@ interface RuleSetsProps {
   onClose: () => void;
 }
 
-export function RuleSetsWindow({ sets, columns, ruleErrors, count, state, onChange, onRename, onBind, onUnbind, onKeep, onFetch, onCreate, ...rest }: RuleSetsProps) {
-  const [openId, setOpenId] = useState<string | null>(null);
+export function RuleSetsWindow({ sets, openId, onOpen, columns, ruleErrors, count, state, onChange, onRename, onBind, onUnbind, onKeep, onFetch, onCreate, ...rest }: RuleSetsProps) {
   const open = sets.find((s) => s.id === openId);
   const boundTo = (set: RuleSet) => columns.filter((c) => c.ruleSets.includes(set.id)).map((c) => c.name).join(', ');
   const exportSet = (set: RuleSet) =>
     rest.saveFile(`${set.name.replace(/[\\/:*?"<>|]+/g, '_')}${EXTENSIONS.ruleSets}`, serializeRuleSets([set]));
   return (
     <ListWindow
-      {...rest} id="rule-sets" label={tr('Regelsätze')} entries={sets}
+      {...rest} id="rule-set-editor" size={{ width: 680, height: Math.min(720, innerHeight * 0.8) }} label={tr('Regelsätze')} entries={sets}
       title={open ? tr('Regelsatz „{name}“', { name: open.name }) : tr('Regelsätze')}
-      empty={tr('Noch keine Regelsätze.')} action={tr('Bearbeiten')} onAction={(s) => setOpenId(s.id)}
+      empty={tr('Noch keine Regelsätze.')} action={tr('Bearbeiten')} onAction={(s) => onOpen(s.id)}
       details={(s) => (
         <>
           <small>{tr('Regeln: {n}', { n: s.rules.length })}</small>
           <code>{boundTo(s) || tr('an keine Spalte gebunden')}</code>
         </>
       )}
-      create={<button type="button" className="primary" onClick={() => onCreate(setOpenId)}>{tr('+ Neuer Regelsatz')}</button>}
+      create={<button type="button" className="primary" onClick={() => onCreate(onOpen)}>{tr('+ Neuer Regelsatz')}</button>}
       fileName={`${tr('Regelsätze')}${EXTENSIONS.ruleSets}`} parse={parseRuleSets} serialize={serializeRuleSets}
     >
       {open && (
@@ -207,10 +210,10 @@ export function RuleSetsWindow({ sets, columns, ruleErrors, count, state, onChan
                 {state(open) === 'different' && <button type="button" onClick={() => onFetch(open)}>{tr('Fassung der Sammlung verwenden')}</button>}
               </div>
             )}
-            <RuleList id={`window-${open.id}`} rules={open.rules} ruleErrors={ruleErrors} count={count} onChange={(rules, tag) => onChange(open, rules, tag)} />
+            <RuleList id={open.id} rules={open.rules} ruleErrors={ruleErrors} count={count} onChange={(rules, tag) => onChange(open, rules, tag)} />
           </div>
           <footer>
-            <button type="button" onClick={() => setOpenId(null)}>{tr('← Alle Regelsätze')}</button>
+            <button type="button" onClick={() => onOpen(null)}>{tr('← Alle Regelsätze')}</button>
             <span className="spacer" />
             <button type="button" onClick={() => onRename(open)}>{tr('Umbenennen …')}</button>
             <button type="button" onClick={() => exportSet(open)}>{tr('Exportieren')}</button>

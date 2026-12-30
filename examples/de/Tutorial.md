@@ -20,16 +20,16 @@ Wenn du nur schauen willst, öffne `Fertig.rowdini.json` über **Datei ▾ → P
 
 Regeln stehen in benannten Regelsätzen, die keine Spaltennamen enthalten. Deshalb passen sie zu jeder Tabelle.
 
-1. Wähle **Datei ▾ → Regelsätze …**, klicke auf **Importieren …** und wähle `Regeln.rowdini-rules.json`. Schließe das Fenster.
-2. Klicke auf **Prüfregeln**. Wähle oben im Fenster die Spalte und unten bei **+ Regelsatz binden …** den Regelsatz:
+1. Klicke oben auf **Regelsätze**, dann auf **Importieren …** und wähle `Regeln.rowdini-rules.json`.
+2. Klicke bei einem Regelsatz auf **Bearbeiten** und hake unter **Gebunden an** seine Spalten an. Mit **← Alle Regelsätze** kommst du zurück zur Liste:
 
-| Spalte | Regelsätze |
+| Regelsatz | Spalten |
 | --- | --- |
+| Geräteart | Geraet |
+| Kurzer Name | Nachname |
+| Nur Ziffern | Gruppe |
+| Pflichtfeld | Nachname, Standort |
 | Rufnummer | Rufnummer |
-| Nachname | Pflichtfeld, Kurzer Name |
-| Geraet | Geräteart |
-| Standort | Pflichtfeld |
-| Gruppe | Nur Ziffern |
 
 „Pflichtfeld“ gehört jetzt zu zwei Spalten. Änderst du den Regelsatz, gilt das für beide.
 
