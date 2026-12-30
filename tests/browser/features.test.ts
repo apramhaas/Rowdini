@@ -72,13 +72,16 @@ inBrowsers((page) => {
       await expectStatus('2 von 2');
       await p.type(Key.ENTER);
       await expectStatus('1 von 2');
-      expect(await p.driver.executeScript("return [...document.querySelectorAll('.cell-found')].map((e) => [e.textContent, e.matches('.cell-found-current')])"))
-        .toEqual([['Anna', true], ['Hanna', false]]);
+      // The table draws the marks a moment after the search bar shows the new position.
+      const marks = () => p.driver.executeScript<[string, boolean][]>(
+        "return [...document.querySelectorAll('.cell-found')].map((e) => [e.textContent, e.matches('.cell-found-current')])");
+      const expected: [string, boolean][] = [['Anna', true], ['Hanna', false]];
+      expect(await p.settled(marks, expected)).toEqual(expected);
       await shows([['Anna', 'Wien'], ['Bert', 'Graz'], ['Hanna', 'Wien']]);
       // The found cell gets the focus.
       await p.type(Key.ESCAPE);
       await p.selected([0, 0, 0, 0]);
-      expect(await p.has('.search, .cell-found')).toBe(false);
+      expect(await p.settled(() => p.has('.search, .cell-found'), false)).toBe(false);
     });
 
     test('finds rows outside the visible part of a long table', async () => {
@@ -189,7 +192,7 @@ inBrowsers((page) => {
       const p = page();
       await p.writeTemplate('user');
       expect(await drop('.cm-content', ['Tabelle.csv', 'Name;Ort\nAnna;Wien\n'])).toBe(true);
-      expect(await p.has('.drop')).toBe(false);
+      expect(await p.settled(() => p.has('.drop'), false)).toBe(false);
       await p.find('.import-preview');
       // Another file replaces the first one.
       await drop('dialog', ['Neu.csv', 'Name,Ort\nBert,Graz\n']);
