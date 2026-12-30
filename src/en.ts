@@ -39,6 +39,10 @@ export const EN: Record<string, string> = {
   'Öffnet die Hilfe auf GitHub': 'Opens the help on GitHub',
   '„{name}“ gespeichert': '“{name}” saved',
   '„{name}“ geöffnet': '“{name}” opened',
+  '„{name}“ geöffnet. Rückgängig holt das ungespeicherte Projekt zurück.': '“{name}” opened. Undo brings back the unsaved project.',
+  'CSV-Datei importieren oder Projekt öffnen: hier ablegen': 'Drop here to import a CSV file or open a project',
+  'Lege bitte nur eine Datei ab.': 'Please drop only one file.',
+  'Speichere die Tabelle zuerst als CSV oder kopiere den Bereich direkt in die Tabelle.': 'Save the table as CSV first, or copy the range straight into the table.',
   'Speichern ist in dieser Ansicht nicht möglich.': 'Saving is not possible in this view.',
   'Die Datei wurde nicht gespeichert.': 'The file was not saved.',
 

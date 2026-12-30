@@ -9,15 +9,17 @@ English and German. ([Deutsche Kurzfassung](README.de.md))
 
 ## Features
 
-- Spreadsheet-like table: ranges, copy and paste with Excel, multi-column sorting, undo
+- Spreadsheet-like table: ranges, copy and paste with Excel, find and replace, filling series, multi-column sorting, undo
 - Rules per column (required, characters, length, range, allowed values, unique, format, pattern), as a warning or as an
   error that blocks the output
 - Named rule sets that do not depend on a table: bind one or more to a column, reuse them in other projects, import and
   export them one by one or together
 - Template editor with syntax highlighting, completion and live preview
 - Variables, substrings and conditions: `%Name%`, `%Number[$-2,$]%`, `/IF … /ELSE … /FI`
+  with `AND`, `OR` and parentheses
 - Several output files per project, optionally split by a column, with selectable encoding and line ending
-- CSV import and export, reusable snippets
+- CSV import and export, also by dropping a file on the window, reusable snippets
+- Asks before a tab with unsaved changes is closed
 - Delete all rows at once and import corrected data: columns and their rules stay
 
 ## Try it

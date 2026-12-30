@@ -167,4 +167,63 @@ inBrowsers((page) => {
       await shows([['', ''], ['Port02', 'Graz']]);
     });
   });
+
+  describe('dropping files', () => {
+    /** Drops files on an element. Browsers do not let tests drag real files. Returns whether the program took them. */
+    const drop = (css: string, ...files: [name: string, text: string][]) => page().driver.executeScript<boolean>(`
+      const data = new DataTransfer();
+      for (const [name, text] of arguments[1]) data.items.add(new File([text], name));
+      const send = (type) => {
+        const event = new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data });
+        document.querySelector(arguments[0]).dispatchEvent(event);
+        return event.defaultPrevented;
+      };
+      return send('dragover') && send('drop');`, css, files);
+    const notice = () => page().find('.notice').then((e) => e.getText());
+    const project = JSON.stringify({
+      format: 'rowdini-project', version: 2, name: 'Büro', marker: '%', ruleSets: [],
+      table: { columns: [{ name: 'Name', ruleSets: [] }], rows: [['Carl']] }, outputs: [],
+    });
+
+    test('a CSV file starts the import, also on the template editor', async () => {
+      const p = page();
+      await p.writeTemplate('user');
+      expect(await drop('.cm-content', ['Tabelle.csv', 'Name;Ort\nAnna;Wien\n'])).toBe(true);
+      expect(await p.has('.drop')).toBe(false);
+      await p.find('.import-preview');
+      // Another file replaces the first one.
+      await drop('dialog', ['Neu.csv', 'Name,Ort\nBert,Graz\n']);
+      expect(await p.settled(async () => (await p.dialog()).includes('Bert'), true)).toBe(true);
+      await p.click('Importieren', '//dialog');
+      await shows([['Bert', 'Graz']]);
+      expect(await p.template()).toBe('user');
+    });
+
+    test('a project file opens the project, and undo brings back the old one', async () => {
+      const p = page();
+      await p.importText('Name\nAnna\n');
+      await drop('.toolbar', ['Büro.rowdini.json', project]);
+      await shows([['Carl']]);
+      expect(await notice()).toContain('Rückgängig');
+      await p.click('Rückgängig');
+      await shows([['Anna']]);
+    });
+
+    test('other files change nothing and the program stays open', async () => {
+      const p = page();
+      await p.importText('Name\nAnna\n');
+      for (const [files, text] of [
+        [[['Tabelle.xlsx', 'PK']], 'als CSV'],
+        [[['a.csv', 'A'], ['b.csv', 'B']], 'nur eine Datei'],
+        [[['a.json', '{}']], 'keine gültige Projektdatei'],
+      ] as [[string, string][], string][]) {
+        expect(await drop('.toolbar', ...files)).toBe(true);
+        expect(await p.settled(async () => (await notice()).includes(text), true)).toBe(true);
+      }
+      await p.menu('Projekt umbenennen …');
+      expect(await drop('dialog', ['Büro.rowdini.json', project])).toBe(true);
+      await p.click('Abbrechen', '//dialog');
+      await shows([['Anna']]);
+    });
+  });
 });

@@ -82,7 +82,8 @@ export function Grid(props: Props) {
     return cell ? { top: cell.y, bottom: cell.y, left: cell.x, right: cell.x } : null;
   };
 
-  const reveal = async (row: number, column: number) => {
+  const revealing = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const scrollTo = async (row: number, column: number) => {
     await grid.current?.scrollToRow(Math.max(0, row - 3));
     await grid.current?.scrollToColumnIndex(column);
   };
@@ -97,11 +98,16 @@ export function Grid(props: Props) {
       return input.value !== (model[prop] ?? '');
     },
     clearFocus: () => grid.current?.clearFocus(),
-    reveal,
+    reveal: (row, column) => {
+      // RevoGrid ends up between two places if it has to scroll again while it is still scrolling.
+      clearTimeout(revealing.current);
+      revealing.current = setTimeout(() => scrollTo(row, column), 80);
+    },
     focusCell: async (row, column) => {
       const element = grid.current;
       if (!element) return;
-      await reveal(row, column);
+      clearTimeout(revealing.current);
+      await scrollTo(row, column);
       await element.setCellsFocus({ x: column, y: row }, { x: column, y: row });
     },
   }));

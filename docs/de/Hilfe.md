@@ -50,7 +50,7 @@ Das Programm läuft vollständig im Browser. Tabellen und Vorlagen verlassen dei
 Ein leeres Projekt ist beim Start schon da. Seine Tabelle hat eine Spalte und keine Zeilen. Ein weiteres legst du mit **Datei ▾ → Neues Projekt** an. Den Namen änderst du mit **Datei ▾ → Projekt umbenennen …**. Er wird auch zum Dateinamen beim Speichern.
 
 > [!IMPORTANT]
-> Speichere dein Projekt mit **Strg+S** als Datei. Der Browser merkt sich den Stand nur, solange der Tab offen ist. Nach dem Schließen des Tabs ist ein nicht gespeichertes Projekt verloren.
+> Speichere dein Projekt mit **Strg+S** als Datei. Der Browser merkt sich den Stand nur, solange der Tab offen ist. Schließt du den Tab mit ungespeicherten Änderungen, fragt der Browser vorher nach.
 
 ### Ausgabedatei
 
@@ -95,6 +95,8 @@ Die Tabelle lässt sich ähnlich wie Excel bedienen.
 | Zeilen einfügen oder löschen | Rechtsklick auf die Zeile, auch für mehrere ausgewählte Zeilen |
 | Spalte umbenennen, einfügen, verschieben, löschen | Menü **⋯** im Spaltenkopf |
 | Sortieren | Klick auf den Spaltenkopf, ein zweiter Klick dreht die Richtung um. Mit Umschalt+Klick kommen weitere Spalten dazu. |
+| Suchen und ersetzen | **Strg+F** oder die Lupe in der Werkzeugleiste, siehe unten |
+| Reihe ausfüllen | Das kleine Quadrat an der Ecke der Auswahl ziehen, siehe unten |
 | Alle Zeilen löschen | **Datei ▾ → Alle Tabellenzeilen löschen**. Spalten und Regeln bleiben. |
 | Rückgängig machen | **Strg+Z**, wiederholen mit **Strg+Y** |
 
@@ -103,6 +105,30 @@ Gut zu wissen:
 - Spaltennamen bestehen aus Buchstaben, Ziffern, `_` und `-`. Andere Zeichen ersetzt Rowdini durch `_`.
 - Benennst du eine Spalte um, passt Rowdini die Variablen in Vorlagen, Dateinamen und Regelbedingungen des Projekts an.
 - Sortieren ändert die Reihenfolge der Zeilen wirklich, also auch die in der Ausgabe.
+
+### Suchen und ersetzen
+
+**Strg+F** öffnet die Suche über der Tabelle, **Strg+H** springt gleich zum Feld **Ersetzen durch**. Alle Treffer sind farbig hinterlegt. **Enter** geht zum nächsten, **Umschalt+Enter** zum vorigen, **Esc** schließt die Suche und wählt die gefundene Zelle aus.
+
+- **Ersetzen** ändert den umrandeten Treffer und geht zum nächsten. **Alle ersetzen** ändert alle auf einmal, ein einziges **Strg+Z** macht das rückgängig.
+- Mit der Auswahl **Alle Spalten** begrenzt du die Suche auf eine Spalte. **Ganze Zelle** findet nur Zellen, die genau aus dem Suchtext bestehen.
+- Zeigt die Tabelle nur Zeilen mit Problemen, gilt die Suche nur für diese Zeilen.
+
+Im Makro-Editor öffnet **Strg+F** die Suche des Browsers.
+
+### Reihen ausfüllen
+
+Ziehe das kleine Quadrat an der Ecke der ausgewählten Zelle nach unten. Die Zahl am Ende zählt dabei hoch:
+
+| Ausgewählt | Ergibt |
+| --- | --- |
+| `Port01` | `Port02`, `Port03`, `Port04` |
+| `492214710199` | `492214710200`, `492214710201` |
+| `10.0.0.254` | `10.0.0.255`, `10.0.1.0` |
+| `10` und `20` | `30`, `40`, `50` |
+| `Nord` | `Nord`, `Nord` |
+
+Hältst du beim Ziehen **Strg** gedrückt, wird nur kopiert. Es geht auch nach oben und zur Seite.
 
 ## Regeln
 
@@ -254,15 +280,13 @@ Die Befehle darfst du zur besseren Übersicht einrücken. Einrückungen im Text 
 
 ### Und, oder
 
-Eine Bedingung enthält genau einen Vergleich. Für „und“ schachtelst du zwei Entscheidungen:
+Mehrere Vergleiche verbindest du mit `AND` (und) oder `OR` (oder), in Großbuchstaben:
 
 <!-- example: Rufnummer=492214710100 Standort=Nord Gruppe=1 -->
 
 ```text
-/IF %Standort% == "Nord"
-/IF %Gruppe% == "1"
+/IF (%Standort% == "Nord" OR %Standort% == "Süd") AND %Gruppe% > 0
 ADD MANAGER number="%Rufnummer%"
-/FI
 /FI
 ```
 
@@ -270,7 +294,10 @@ ADD MANAGER number="%Rufnummer%"
 ADD MANAGER number="492214710100"
 ```
 
-Für „oder“ mit zwei Werten derselben Spalte schreibst du zwei Entscheidungen mit demselben Text hintereinander. Weil nie beide zutreffen, erscheint der Text höchstens einmal.
+- Verwendest du `AND` und `OR` zusammen, sind Klammern Pflicht. Fehlen sie, unterstreicht der Editor die Zeile.
+- Jeder Vergleich steht vollständig da: `%Geraet% == "Fax" OR %Geraet% == "Softphone"`, nicht `%Geraet% == "Fax" OR "Softphone"`.
+- Enthält ein Text selbst das Wort `AND` oder `OR`, setze ihn in Anführungszeichen.
+- Rowdini prüft von links nach rechts und hört auf, sobald das Ergebnis feststeht.
 
 ## Bausteine
 
@@ -310,7 +337,7 @@ Beim Import von Bausteinen und Regelsätzen ersetzt ein Eintrag den bisherigen m
 
 ![Import mit Vorschau](import.png)
 
-Wähle eine Datei oder füge Text ein. Rowdini erkennt Trennzeichen und Kodierung, die Vorschau zeigt das Ergebnis. Excel-Dateien speicherst du vorher als CSV, oder du kopierst den Bereich direkt in die Tabelle.
+Wähle eine Datei oder füge Text ein. Du kannst eine CSV- oder Textdatei auch einfach in das Fenster ziehen, der Import öffnet sich dann von selbst. Eine Projektdatei öffnest du auf dieselbe Weise. Rowdini erkennt Trennzeichen und Kodierung, die Vorschau zeigt das Ergebnis. Excel-Dateien speicherst du vorher als CSV, oder du kopierst den Bereich direkt in die Tabelle.
 
 Rowdini ordnet Spalten nach ihrem **Namen** zu. Kommt eine neue Tabelle mit denselben Überschriften, bleiben Regeln und Vorlagen bestehen.
 
@@ -336,6 +363,8 @@ Nur diese Hilfe braucht eine Internetverbindung. **Datei ▾ → Über Rowdini �
 | Strg+O | Projekt öffnen |
 | Strg+Enter | Ausgabe erzeugen |
 | Strg+Z, Strg+Y | Rückgängig, wiederholen |
+| Strg+F | In der Tabelle suchen |
+| Strg+H | In der Tabelle ersetzen |
 | F8 | Nächstes Problem |
 
 Auf dem Mac nimmst du die Befehlstaste statt Strg.

@@ -1,5 +1,5 @@
 import { formatNumber, tr } from '../i18n';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { decode, detectEncoding, type InputEncoding } from '../core/encoding';
 import { detectSeparator, importTable, type ImportedTable } from '../core/table';
 import { Dialog } from './Dialogs';
@@ -13,13 +13,15 @@ const lines = (numbers: number[]) => {
 };
 
 interface Props {
+  /** A file that is read at once, for example because it was dropped on the page. */
+  file?: File;
   /** Without rows there is nothing to replace: all columns and their rules stay. */
   hasRows: boolean;
   onImport: (table: ImportedTable, replace: boolean) => void;
   onClose: () => void;
 }
 
-export function ImportDialog({ hasRows, onImport, onClose }: Props) {
+export function ImportDialog({ file, hasRows, onImport, onClose }: Props) {
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
   const [pasted, setPasted] = useState('');
   const [encoding, setEncoding] = useState<InputEncoding>('utf-8');
@@ -47,13 +49,14 @@ export function ImportDialog({ hasRows, onImport, onClose }: Props) {
       setError(tr('Die Datei lässt sich nicht lesen.'));
     }
   };
+  useEffect(() => void load(file), []);
   const known = SEPARATORS.some(([value]) => value === separator);
 
   return (
     <Dialog title={tr('Tabelle importieren')} onClose={onClose} wide>
       <div className="import">
         <label className="field">
-          {tr('CSV- oder Textdatei')}
+          {tr('CSV- oder Textdatei')}{file && `: ${file.name}`}
           <input id="import-file" type="file" accept=".csv,.txt,.tsv,text/*" onChange={(e) => load(e.target.files?.[0])} />
         </label>
         {!bytes && (

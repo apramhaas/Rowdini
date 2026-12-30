@@ -23,6 +23,7 @@ import { OutputDialog } from './OutputDialog';
 import { applyLanguage, useDarkMode, useSaveFile } from './platform';
 import { EMPTY_SEARCH, SearchBar, type SearchSettings } from './SearchBar';
 import { TemplateEditor } from './TemplateEditor';
+import { useFileDrop } from './useFileDrop';
 import { useHistory } from './useHistory';
 import { Icon } from './icons';
 
@@ -88,7 +89,8 @@ export function App() {
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
   const [naming, setNaming] = useState<{ title: string; value: string; save: (name: string) => void } | null>(null);
   const [output, setOutput] = useState<Generated | null>(null);
-  const [importing, setImporting] = useState(false);
+  /** A new object for every dropped file, so that the dialog starts again. */
+  const [importing, setImporting] = useState<{ id: string; file?: File } | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [fileId, setFileId] = useState<string | null>(null);
   const [snippets, setSnippetsState] = useState(loadSnippets);
@@ -643,12 +645,26 @@ export function App() {
   const openProject = async (chosen: File | undefined) => {
     if (!chosen) return;
     try {
-      show(parseProject(await chosen.text()));
-      setNotice(tr('„{name}“ geöffnet', { name: chosen.name }));
+      const next = parseProject(await chosen.text());
+      const unsaved = !saved.has(current.current);
+      show(next);
+      setNotice(tr(unsaved ? '„{name}“ geöffnet. Rückgängig holt das ungespeicherte Projekt zurück.' : '„{name}“ geöffnet', { name: chosen.name }));
     } catch (error) {
       setNotice(error instanceof ProjectFileError ? error.message : tr('Die Datei lässt sich nicht lesen.'));
     }
   };
+  const dropFiles = ([dropped, ...others]: File[]) => {
+    // An open dialog comes first. Only the import can use another file.
+    if (!dropped || (!importing && document.querySelector('dialog[open]'))) return;
+    if (others.length) setNotice(tr('Lege bitte nur eine Datei ab.'));
+    else if (/\.json$/i.test(dropped.name)) {
+      setImporting(null);
+      openProject(dropped);
+    } else if (/\.(xls[xmb]?|ods)$/i.test(dropped.name))
+      setNotice(tr('Speichere die Tabelle zuerst als CSV oder kopiere den Bereich direkt in die Tabelle.'));
+    else setImporting({ id: newId(), file: dropped });
+  };
+  const dragging = useFileDrop(dropFiles);
   const newProject = () => show(emptyProject());
   /** Columns are matched by name, so that rules and templates stay in place. */
   const importRows = (table: ImportedTable, replaceRows: boolean) => {
@@ -694,7 +710,7 @@ export function App() {
           { label: tr('Ohne Tabellendaten speichern'), run: () => saveProject(false) },
           { label: tr('Projekt umbenennen …'), run: () => setNaming({ title: tr('Projekt benennen'), value: project.name, save: (name) => change((p) => ({ ...p, name })) }) },
           '-',
-          { label: tr('Tabelle importieren …'), run: () => setImporting(true) },
+          { label: tr('Tabelle importieren …'), run: () => setImporting({ id: newId() }) },
           { label: tr('Tabelle als CSV exportieren'), run: exportTable },
           { label: tr('Alle Tabellenzeilen löschen'), disabled: !rows.length, run: deleteAllRows },
           '-',
@@ -803,6 +819,7 @@ export function App() {
         <span className="version" title={APP_COMMIT && tr('Softwarestand {commit}', { commit: APP_COMMIT })}>{tr('Version {version}', { version: APP_VERSION })}</span>
       </footer>
 
+      {dragging && <div className="drop"><p>{tr('CSV-Datei importieren oder Projekt öffnen: hier ablegen')}</p></div>}
       {menu && <Menu {...menu} onClose={closeMenu} />}
       {naming && <NameDialog key={naming.title + naming.value} title={naming.title} value={naming.value} onSave={naming.save} onClose={() => setNaming(null)} />}
       {snippetsOpen && (
@@ -823,7 +840,7 @@ export function App() {
         />
       )}
       {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
-      {importing && <ImportDialog hasRows={rows.length > 0} onImport={importRows} onClose={() => setImporting(false)} />}
+      {importing && <ImportDialog key={importing.id} file={importing.file} hasRows={rows.length > 0} onImport={importRows} onClose={() => setImporting(null)} />}
       {edited && (
         <FileDialog
           key={edited.id} file={edited} columns={columns} marker={marker} onClose={() => setFileId(null)}
