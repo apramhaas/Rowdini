@@ -37,13 +37,21 @@ New here? Follow the [tutorial](examples/en/Tutorial.md). It comes with a small 
 
 ## Browsers
 
-Tested in Chrome and in WebKitGTK, which shares its engine with Safari. Not yet tested in Firefox and in Safari itself.
+Every change is tested in Firefox and Chrome. WebKitGTK, which shares its engine with Safari, was tested by hand, Safari
+itself not yet.
 Writing directly to a folder needs Chrome or Edge. Other browsers download the files.
 
 ## Development
 
-    npm test           # tests
-    npm run build      # type check and build
+    npm test               # tests without a browser
+    npm run test:browser   # builds the page and tests it in Firefox and Chrome
+    npm run build          # type check and build
+
+Every correction brings a test that fails without it. What can be tested without a browser goes into `tests`, everything
+else, such as focus, clipboard and windows, into `tests/browser`.
+
+The browser tests need Firefox and Chrome. `BROWSERS=firefox npm run test:browser` uses only one of them, and
+`FIREFOX_BINARY` names a Firefox in an unusual place. They run without a visible window.
 
 Every push to `main` that passes the tests is deployed to GitHub Pages.
 
@@ -58,6 +66,7 @@ pull request that brings the change, with `npm version <patch|minor|major> --no-
 | `src/app.ts` | Name, file extensions |
 | `src/en.ts` | English texts. The German texts are in the code as `tr('…')`; a test reports missing translations |
 | `docs` | Help page in English and German, linked in the program. Tests check its examples and labels |
+| `tests/browser` | Tests in real browsers with Selenium. `browser.ts` has the steps, such as clicking a cell |
 | `examples` | Tutorial files in English and German, checked by tests |
 
 A new rule type is one entry in `RULE_TYPES` (`src/core/rules.ts`). If it has settings of its own, add their fields in
