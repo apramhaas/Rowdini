@@ -50,7 +50,7 @@ The program runs entirely in the browser. Tables and templates never leave your 
 An empty project is there when you start. Its table has one column and no rows. Create another one with **File ▾ → New project**. Change its name with **File ▾ → Rename project …**. The name is also used as the file name when you save.
 
 > [!IMPORTANT]
-> Save your project as a file with **Ctrl+S**. The browser only remembers its state while the tab is open. Once the tab is closed, a project that was not saved is lost.
+> Save your project as a file with **Ctrl+S**. The browser only remembers its state while the tab is open. If you close the tab with unsaved changes, the browser asks first.
 
 ### Output file
 
@@ -95,6 +95,8 @@ The table works much like Excel.
 | Insert or delete rows | Right-click the row, also for several selected rows |
 | Rename, insert, move or delete a column | Menu **⋯** in the column heading |
 | Sort | Click the column heading, click again to reverse the order. Shift+click adds more columns. |
+| Find and replace | **Ctrl+F** or the magnifier in the toolbar, see below |
+| Fill a series | Drag the small square at the corner of the selection, see below |
 | Delete all rows | **File ▾ → Delete all table rows**. Columns and rules stay. |
 | Undo | **Ctrl+Z**, redo with **Ctrl+Y** |
 
@@ -103,6 +105,30 @@ Good to know:
 - Column names consist of letters, digits, `_` and `-`. Rowdini replaces other characters with `_`.
 - When you rename a column, Rowdini updates the variables in the templates, file names and rule conditions of the project.
 - Sorting really changes the order of the rows, so it also changes the order in the output.
+
+### Find and replace
+
+**Ctrl+F** opens the search above the table, **Ctrl+H** goes straight to the field **Replace with**. All matches are highlighted. **Enter** goes to the next one, **Shift+Enter** to the previous one, **Esc** closes the search and selects the cell that was found.
+
+- **Replace** changes the outlined match and goes to the next one. **Replace all** changes all of them at once, and a single **Ctrl+Z** undoes it.
+- Use the selection **All columns** to limit the search to one column. **Whole cell** only finds cells that consist of exactly the search text.
+- If the table only shows rows with problems, the search only covers these rows.
+
+In the macro editor, **Ctrl+F** opens the search of the browser.
+
+### Filling a series
+
+Drag the small square at the corner of the selected cell down. The number at the end counts up:
+
+| Selected | Result |
+| --- | --- |
+| `Port01` | `Port02`, `Port03`, `Port04` |
+| `492214710199` | `492214710200`, `492214710201` |
+| `10.0.0.254` | `10.0.0.255`, `10.0.1.0` |
+| `10` and `20` | `30`, `40`, `50` |
+| `North` | `North`, `North` |
+
+Hold **Ctrl** while dragging to copy only. Dragging up and to the sides works, too.
 
 ## Rules
 
@@ -254,15 +280,13 @@ You may indent the commands to make them easier to read. Indentation in the text
 
 ### And, or
 
-A condition contains exactly one comparison. For “and”, nest two decisions:
+Join several comparisons with `AND` or `OR`, in capital letters:
 
 <!-- example: Number=492214710100 Site=North Group=1 -->
 
 ```text
-/IF %Site% == "North"
-/IF %Group% == "1"
+/IF (%Site% == "North" OR %Site% == "South") AND %Group% > 0
 ADD MANAGER number="%Number%"
-/FI
 /FI
 ```
 
@@ -270,7 +294,10 @@ ADD MANAGER number="%Number%"
 ADD MANAGER number="492214710100"
 ```
 
-For “or” with two values of the same column, write two decisions with the same text one after the other. As both are never met at once, the text appears at most once.
+- If you use `AND` and `OR` together, parentheses are required. If they are missing, the editor underlines the line.
+- Write every comparison in full: `%Device% == "Fax" OR %Device% == "Softphone"`, not `%Device% == "Fax" OR "Softphone"`.
+- If a text contains the word `AND` or `OR` itself, put it in quotation marks.
+- Rowdini checks from left to right and stops as soon as the result is certain.
 
 ## Snippets
 
@@ -310,7 +337,7 @@ When you import snippets and rule sets, an entry replaces the existing one of th
 
 ![Import with preview](import.png)
 
-Choose a file or paste text. Rowdini detects separator and encoding, and the preview shows the result. Save Excel files as CSV first, or copy the range straight into the table.
+Choose a file or paste text. You can also simply drag a CSV or text file into the window, and the import opens by itself. Project files open the same way. Rowdini detects separator and encoding, and the preview shows the result. Save Excel files as CSV first, or copy the range straight into the table.
 
 Rowdini matches columns by their **name**. If a new table arrives with the same headings, rules and templates stay in place.
 
@@ -336,6 +363,8 @@ Only this help needs an internet connection. **File ▾ → About Rowdini …** 
 | Ctrl+O | Open project |
 | Ctrl+Enter | Generate output |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
+| Ctrl+F | Find in the table |
+| Ctrl+H | Replace in the table |
 | F8 | Next problem |
 
 On a Mac, use the Command key instead of Ctrl.

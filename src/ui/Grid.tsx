@@ -3,6 +3,8 @@ import { defineCustomElements } from '@revolist/revogrid/loader';
 import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react';
 import type { Column, Row } from '../core/model';
 import type { Validation } from '../core/rules';
+import type { Found, Search } from '../core/search';
+import { fillArea, type Area } from '../core/series';
 import { parseClipboard, type SortKey } from '../core/table';
 
 defineCustomElements();
@@ -13,17 +15,17 @@ export interface CellChange {
   value: string;
 }
 
-export interface Selection {
-  /** Position among the shown rows and columns, both ends included. */
-  top: number;
-  bottom: number;
-  left: number;
-  right: number;
-}
+/** Position among the shown rows and columns. */
+export type Selection = Area;
 
 export interface GridHandle {
   focusCell: (row: number, column: number) => void;
+  /** Scrolls to a cell without selecting it. */
+  reveal: (row: number, column: number) => void;
+  clearFocus: () => void;
   selection: () => Promise<Selection | null>;
+  /** Whether a cell editor holds a value that is not in the table yet. */
+  isEditing: () => boolean;
 }
 
 interface Props {
@@ -35,7 +37,15 @@ interface Props {
   validation: Validation;
   sort: SortKey[];
   dark: boolean;
+  /** Marks the cells that are found. */
+  search: Search | null;
+  /** Limits the search to one column. */
+  searchColumnId?: string;
+  /** The found cell that is current. */
+  marked?: Found;
   onEdit: (changes: CellChange[]) => void;
+  /** Cells filled by dragging the corner of the selection. */
+  onFill: (changes: CellChange[], copied: boolean) => void;
   onPaste: (data: string[][], at: Selection) => void;
   onSort: (columnId: string, add: boolean) => void;
   onFocus: (row: number, column: number) => void;
@@ -48,7 +58,7 @@ type Model = Record<string, string>;
 type CellEditor = HTMLElement & { editCell?: { model: Model; prop: string } };
 
 export function Grid(props: Props) {
-  const { columns, rows, numbers, validation, sort, dark } = props;
+  const { columns, rows, numbers, validation, sort, dark, search, searchColumnId, marked } = props;
   const host = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLRevoGridElement>(null);
   const latest = useRef(props);
@@ -72,13 +82,32 @@ export function Grid(props: Props) {
     return cell ? { top: cell.y, bottom: cell.y, left: cell.x, right: cell.x } : null;
   };
 
+  const revealing = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const scrollTo = async (row: number, column: number) => {
+    await grid.current?.scrollToRow(Math.max(0, row - 3));
+    await grid.current?.scrollToColumnIndex(column);
+  };
+
   useImperativeHandle(props.ref, () => ({
     selection,
+    isEditing: () => {
+      const editor = grid.current?.querySelector<CellEditor>('revogr-edit');
+      const input = editor?.querySelector('input');
+      if (!editor?.editCell || !input) return false;
+      const { model, prop } = editor.editCell;
+      return input.value !== (model[prop] ?? '');
+    },
+    clearFocus: () => grid.current?.clearFocus(),
+    reveal: (row, column) => {
+      // RevoGrid ends up between two places if it has to scroll again while it is still scrolling.
+      clearTimeout(revealing.current);
+      revealing.current = setTimeout(() => scrollTo(row, column), 80);
+    },
     focusCell: async (row, column) => {
       const element = grid.current;
       if (!element) return;
-      await element.scrollToRow(Math.max(0, row - 3));
-      await element.scrollToColumnIndex(column);
+      clearTimeout(revealing.current);
+      await scrollTo(row, column);
       await element.setCellsFocus({ x: column, y: row }, { x: column, y: row });
     },
   }));
@@ -98,8 +127,26 @@ export function Grid(props: Props) {
       const { model, prop, val } = event.detail;
       latest.current.onEdit([{ rowId: model.__id, columnId: String(prop), value: String(val ?? '') }]);
     });
+    // Ctrl may be pressed or released until the mouse button is released.
+    let copy = false;
+    const trackCopy = (event: MouseEvent) => {
+      copy = event.ctrlKey || event.metaKey || event.altKey;
+    };
+    window.addEventListener('mousemove', trackCopy, true);
+    window.addEventListener('mouseup', trackCopy, true);
+
     on('beforerangeedit', (event) => {
       event.preventDefault();
+      const { oldRange, newRange } = event.detail;
+      // Emptying a range reports the same range twice.
+      if (oldRange && newRange && ['x', 'y', 'x1', 'y1'].some((k) => oldRange[k] !== newRange[k])) {
+        const { rows: shown, columns: all, onFill } = latest.current;
+        const area = ({ x, y, x1, y1 }: { x: number; y: number; x1: number; y1: number }): Area => ({ top: y, bottom: y1, left: x, right: x1 });
+        const filled = fillArea((row, column) => shown[row]?.cells[all[column]?.id] ?? '', area(oldRange), area(newRange), copy)
+          .filter(({ row, column }) => shown[row] && all[column]);
+        onFill(filled.map(({ row, column, value }) => ({ rowId: shown[row].id, columnId: all[column].id, value })), copy);
+        return;
+      }
       const changes: CellChange[] = [];
       for (const [index, cells] of Object.entries(event.detail.data as Record<string, Model>)) {
         const row = latest.current.rows[Number(index)];
@@ -204,6 +251,8 @@ export function Grid(props: Props) {
     });
     return () => {
       document.removeEventListener('paste', pasteIntoEmpty, true);
+      window.removeEventListener('mousemove', trackCopy, true);
+      window.removeEventListener('mouseup', trackCopy, true);
       element.remove();
     };
   }, []);
@@ -231,11 +280,20 @@ export function Grid(props: Props) {
           h('button', { class: 'column-menu', type: 'button', tabindex: '-1', 'aria-label': tr('Menü für {name}', { name: column.name }) }, '⋯'),
         ]);
       },
-      cellProperties: ({ model }: { model: Model }) => {
-        const issues = latest.current.validation.byCell.get(model.__id)?.get(column.id);
-        if (!issues) return {};
-        const severity = issues.some((issue) => issue.severity === 'error') ? 'cell-error' : 'cell-warning';
-        return { class: { [severity]: true }, title: issues.map((issue) => issue.message).join('\n') };
+      cellProperties: ({ model, rowIndex }: { model: Model; rowIndex: number }) => {
+        const { validation, search, searchColumnId, marked, columns } = latest.current;
+        const issues = validation.byCell.get(model.__id)?.get(column.id);
+        const found = search && (!searchColumnId || searchColumnId === column.id) && search.test(model[column.id] ?? '');
+        if (!issues && !found) return {};
+        return {
+          class: {
+            'cell-error': !!issues?.some((issue) => issue.severity === 'error'),
+            'cell-warning': !!issues?.every((issue) => issue.severity !== 'error'),
+            'cell-found': !!found,
+            'cell-found-current': !!found && marked?.row === rowIndex && columns[marked.column]?.id === column.id,
+          },
+          ...(issues && { title: issues.map((issue) => issue.message).join('\n') }),
+        };
       },
     })) as unknown as HTMLRevoGridElement['columns'];
   }, [columns, sort, language()]);
@@ -253,7 +311,7 @@ export function Grid(props: Props) {
 
   useEffect(() => {
     grid.current?.refresh?.('all');
-  }, [validation]);
+  }, [validation, search, searchColumnId, marked?.row, marked?.column]);
 
   return <div className="grid-host" ref={host} />;
 }

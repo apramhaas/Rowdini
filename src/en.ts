@@ -39,6 +39,10 @@ export const EN: Record<string, string> = {
   'Öffnet die Hilfe auf GitHub': 'Opens the help on GitHub',
   '„{name}“ gespeichert': '“{name}” saved',
   '„{name}“ geöffnet': '“{name}” opened',
+  '„{name}“ geöffnet. Rückgängig holt das ungespeicherte Projekt zurück.': '“{name}” opened. Undo brings back the unsaved project.',
+  'CSV-Datei importieren oder Projekt öffnen: hier ablegen': 'Drop here to import a CSV file or open a project',
+  'Lege bitte nur eine Datei ab.': 'Please drop only one file.',
+  'Speichere die Tabelle zuerst als CSV oder kopiere den Bereich direkt in die Tabelle.': 'Save the table as CSV first, or copy the range straight into the table.',
   'Speichern ist in dieser Ansicht nicht möglich.': 'Saving is not possible in this view.',
   'Die Datei wurde nicht gespeichert.': 'The file was not saved.',
 
@@ -62,6 +66,29 @@ export const EN: Record<string, string> = {
   'Nach rechts verschieben': 'Move right',
   'Spalte löschen': 'Delete column',
   '{n} Regelsätze': '{n} rule sets',
+  'Ausgefüllt. Mit gedrückter Strg-Taste wird nur kopiert.': 'Filled. Hold Ctrl while dragging to copy only.',
+
+  // Search
+  'Suchen und ersetzen': 'Find and replace',
+  'Suchen und ersetzen (Strg+F)': 'Find and replace (Ctrl+F)',
+  'Suchen': 'Find',
+  'Suchen in': 'Find in',
+  'Alle Spalten': 'All columns',
+  'Ersetzen durch': 'Replace with',
+  'Ersetzen': 'Replace',
+  'Alle ersetzen': 'Replace all',
+  'Groß-/Kleinschreibung': 'Match case',
+  'Ganze Zelle': 'Whole cell',
+  'Voriger Treffer': 'Previous match',
+  'Voriger Treffer (Umschalt+Enter)': 'Previous match (Shift+Enter)',
+  'Nächster Treffer': 'Next match',
+  'Nächster Treffer (Enter)': 'Next match (Enter)',
+  'Nichts gefunden': 'Nothing found',
+  '{n} gefunden': '{n} found',
+  '{i} von {n}': '{i} of {n}',
+  'Suche schließen': 'Close search',
+  'Suche schließen (Esc)': 'Close search (Esc)',
+  '{n} Zellen geändert': '{n} cells changed',
 
   // Output files and blocks
   'Vorlage': 'Template',
@@ -298,6 +325,11 @@ export const EN: Record<string, string> = {
 
   // Templates
   'Die Bedingung braucht zwei Werte und einen Vergleich.': 'The condition needs two values and a comparison.',
+  'Bei AND und OR muss auf beiden Seiten ein vollständiger Vergleich stehen.': 'AND and OR need a complete comparison on both sides.',
+  'Verbinde Vergleiche mit AND oder OR, in Großbuchstaben.': 'Join comparisons with AND or OR, in capital letters.',
+  'Setze Klammern, wenn du AND und OR zusammen verwendest.': 'Use parentheses when you combine AND and OR.',
+  'Eine Klammer wird nicht geschlossen.': 'A parenthesis is not closed.',
+  'Eine schließende Klammer ist zu viel.': 'There is one closing parenthesis too many.',
   '„{value}“ ist keine Zahl.': '“{value}” is not a number.',
   'Zu diesem /IF gibt es schon ein /ELSE.': 'This /IF already has an /ELSE.',
   'Die Spalte „{name}“ gibt es nicht.': 'The column “{name}” does not exist.',

@@ -5,6 +5,7 @@ const PATHS = {
   // A strip of cells and a plus on the side where the new one goes.
   addRow: 'M4.5 4h15A1.5 1.5 0 0 1 21 5.5v5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 10.5v-5A1.5 1.5 0 0 1 4.5 4ZM9 4v8M15 4v8M12 15v6M9 18h6',
   addColumn: 'M5.5 3h5A1.5 1.5 0 0 1 12 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 4 19.5v-15A1.5 1.5 0 0 1 5.5 3ZM4 9h8M4 15h8M18 9v6M15 12h6',
+  search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.2 15.2 20 20',
 };
 
 export function Icon({ name }: { name: keyof typeof PATHS }) {
