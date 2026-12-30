@@ -20,7 +20,7 @@ Wenn du nur schauen willst, öffne `Fertig.rowdini.json` über **Datei ▾ → P
 
 Regeln stehen in benannten Regelsätzen, die keine Spaltennamen enthalten. Deshalb passen sie zu jeder Tabelle.
 
-1. Klicke oben auf **Regelsätze**, dann auf **Importieren …** und wähle `Regeln.rowdini-rules.json`.
+1. Klicke oben auf das Symbol **Regelsätze** (zwei Zeilen mit Haken und Kreuz), dann auf **Importieren …** und wähle `Regeln.rowdini-rules.json`.
 2. Klicke bei einem Regelsatz auf **Bearbeiten** und hake unter **Gebunden an** seine Spalten an. Mit **← Alle Regelsätze** kommst du zurück zur Liste:
 
 | Regelsatz | Spalten |

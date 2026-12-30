@@ -62,8 +62,34 @@ export async function writeFiles(folder: FileSystemDirectoryHandle, files: { fil
 
 export const isAbort = (error: unknown) => error instanceof DOMException && error.name === 'AbortError';
 
+const THEME_KEY = `${APP_ID}-theme`;
+const systemDark = () => window.matchMedia('(prefers-color-scheme: dark)');
+
+/** Switches by hand. Choosing what the system uses anyway follows the system again. */
+export function applyTheme(dark: boolean) {
+  const own = dark === systemDark().matches ? null : dark ? 'dark' : 'light';
+  if (own) document.documentElement.dataset.theme = own;
+  else delete document.documentElement.dataset.theme;
+  try {
+    if (own) localStorage.setItem(THEME_KEY, own);
+    else localStorage.removeItem(THEME_KEY);
+  } catch {
+    // Without storage the choice lasts until the page is closed.
+  }
+}
+
+/** Restores the view chosen by hand. Without one the page follows the system. */
+export function initTheme() {
+  try {
+    const stored = localStorage.getItem(THEME_KEY);
+    if (stored === 'dark' || stored === 'light') document.documentElement.dataset.theme = stored;
+  } catch {
+    // See above.
+  }
+}
+
 export function useDarkMode(): boolean {
-  const query = window.matchMedia('(prefers-color-scheme: dark)');
+  const query = systemDark();
   const read = () => {
     const theme = document.documentElement.dataset.theme;
     return theme ? theme === 'dark' : query.matches;

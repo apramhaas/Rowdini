@@ -20,7 +20,7 @@ import { Grid, type CellChange, type GridHandle, type Selection } from './Grid';
 import { loadRuleSets, loadSnippets, RuleSetsWindow, SnippetsWindow, storeRuleSets, storeSnippets } from './LibraryWindows';
 import { ImportDialog } from './ImportDialog';
 import { OutputDialog } from './OutputDialog';
-import { applyLanguage, useDarkMode, useSaveFile } from './platform';
+import { applyLanguage, applyTheme, useDarkMode, useSaveFile } from './platform';
 import { EMPTY_SEARCH, SearchBar, type SearchSettings } from './SearchBar';
 import { TemplateEditor } from './TemplateEditor';
 import { useFileDrop } from './useFileDrop';
@@ -71,6 +71,7 @@ export function App() {
   const { value: project, change, undo, redo, canUndo, canRedo } = useHistory(loadProject);
   const { columns, ruleSets, rows, outputs, marker } = project;
   const dark = useDarkMode();
+  const themeLabel = dark ? tr('Helle Ansicht einschalten') : tr('Dunkle Ansicht einschalten');
   const save = useSaveFile();
   const [lang, setLang] = useState(language);
   const switchLanguage = () => {
@@ -726,9 +727,10 @@ export function App() {
         <button type="button" className="tool" onClick={appendRow} aria-label={tr('Zeile am Ende anfügen')} title={tr('Zeile am Ende anfügen')}><Icon name="addRow" /></button>
         <button type="button" className="tool" onClick={() => insertColumn(columns.length)} aria-label={tr('Spalte am Ende anfügen')} title={tr('Spalte am Ende anfügen')}><Icon name="addColumn" /></button>
         <button type="button" className="tool" aria-pressed={!!searchFocus} onClick={() => (searchFocus ? closeSearch() : openSearch('query'))} aria-label={tr('Suchen und ersetzen')} title={tr('Suchen und ersetzen (Strg+F)')}><Icon name="search" /></button>
-        <button type="button" aria-pressed={ruleSetsOpen} onClick={() => (ruleSetsOpen ? setRuleSetsOpen(false) : openRuleSets())}>{tr('Regelsätze')}</button>
+        <button type="button" className="tool" aria-pressed={ruleSetsOpen} onClick={() => (ruleSetsOpen ? setRuleSetsOpen(false) : openRuleSets())} aria-label={tr('Regelsätze')} title={tr('Regelsätze')}><Icon name="ruleSets" /></button>
         <span className="spacer" />
-        <a className="button" href={HELP_URL[lang]} target="_blank" rel="noopener" title={tr('Öffnet die Hilfe auf GitHub')}>{tr('Hilfe')}</a>
+        <a className="button tool" href={HELP_URL[lang]} target="_blank" rel="noopener" aria-label={tr('Hilfe')} title={tr('Öffnet die Hilfe auf GitHub')}><Icon name="help" /></a>
+        <button type="button" className="tool" onClick={() => applyTheme(!dark)} aria-label={themeLabel} title={themeLabel}><Icon name={dark ? 'sun' : 'moon'} /></button>
         <button type="button" className="primary" title={tr('Strg+Enter')} onClick={showOutput}>{tr('Ausgabe erzeugen')}</button>
       </div>
 

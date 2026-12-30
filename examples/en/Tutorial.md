@@ -20,7 +20,7 @@ If you only want to have a look, open `Finished.rowdini.json` with **File ▾ �
 
 Rules are kept in named rule sets that contain no column names. That is why they fit any table.
 
-1. Click **Rule sets** at the top, then **Import …** and choose `Rules.rowdini-rules.json`.
+1. Click the **Rule sets** icon at the top (two lines with a tick and a cross), then **Import …** and choose `Rules.rowdini-rules.json`.
 2. Click **Edit** next to a rule set and tick its columns under **Bound to**. **← All rule sets** takes you back to the list:
 
 | Rule set | Columns |
