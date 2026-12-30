@@ -60,7 +60,7 @@ Ein leeres Projekt ist beim Start schon da. Seine Tabelle hat eine Spalte und ke
 
 | Eigenschaft | Bedeutung |
 | --- | --- |
-| **Dateiname** | Name der erzeugten Datei. Bei einer aufgeteilten Datei darf er Variablen enthalten. |
+| **Dateiname** | Name der erzeugten Datei. Bei einer aufgeteilten Datei darf er Variablen enthalten. Zeichen, die in Dateinamen nicht erlaubt sind, ersetzt Rowdini durch `_`: Aus `00:1A:2B` wird `00_1A_2B`. |
 | **Aufteilen** | Eine einzige Datei oder eine Datei je Wert einer Spalte |
 | **Kodierung** | UTF-8, UTF-8 mit BOM, UTF-16 LE oder Windows-1252 (ANSI) |
 | **Zeilenende** | LF für Linux, CRLF für Windows |

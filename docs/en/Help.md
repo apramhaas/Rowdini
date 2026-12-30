@@ -60,7 +60,7 @@ An empty project is there when you start. Its table has one column and no rows. 
 
 | Property | Meaning |
 | --- | --- |
-| **File name** | Name of the generated file. If the file is split, the name may contain variables. |
+| **File name** | Name of the generated file. If the file is split, the name may contain variables. Rowdini replaces characters that are not allowed in file names with `_`: `00:1A:2B` becomes `00_1A_2B`. |
 | **Split** | A single file, or one file per value of a column |
 | **Encoding** | UTF-8, UTF-8 with BOM, UTF-16 LE or Windows-1252 (ANSI) |
 | **Line ending** | LF for Linux, CRLF for Windows |

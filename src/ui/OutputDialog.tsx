@@ -44,7 +44,7 @@ export function OutputDialog({ projectName, validation, templates, result, save,
       <Dialog title={errors ? tr('Ausgabe gesperrt') : tr('Es gibt Warnungen')} onClose={onClose}>
         <p>
           {errors
-            ? tr('Behebe zuerst die Fehler. Wenn eine Prüfregel zu streng ist, stelle sie auf „Warnung“.')
+            ? [tr('Behebe zuerst die Fehler.'), validation.errors > 0 && tr('Wenn eine Prüfregel zu streng ist, stelle sie auf „Warnung“.')].filter(Boolean).join(' ')
             : tr('Du kannst die Dateien trotzdem erzeugen oder die Stellen vorher ansehen.')}
         </p>
         <ul className="summary">
