@@ -170,11 +170,16 @@ inBrowsers((page) => {
 
     test('Enter and Tab keep the value and move on', async () => {
       const p = await edit('Anne');
+      // Not `selected`: Chrome sometimes leaves the focus on the page after Enter. The table handles keys there too.
+      const cell = () => p.driver.executeScript<number[]>(
+        "return document.querySelector('revo-grid').getFocused().then((focused) => [focused?.cell.y, focused?.cell.x])");
       await p.type(Key.ENTER);
-      await p.selected([0, 1, 0, 1]);
+      expect(await p.settled(cell, [1, 0])).toEqual([1, 0]);
+      // RevoGrid needs about 50 ms after Enter until it takes every key. A person is slower.
+      await p.driver.sleep(200);
       await typeIntoCell('Dora');
       await p.type(Key.TAB);
-      await p.selected([1, 1, 1, 1]);
+      expect(await p.settled(cell, [1, 1])).toEqual([1, 1]);
       await shows([['Anne', 'Graz'], ['Dora', 'Linz']]);
     });
   });
