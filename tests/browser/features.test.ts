@@ -1,0 +1,131 @@
+import { Key } from 'selenium-webdriver';
+import { describe, expect, test } from 'vitest';
+import { inBrowsers } from './browser';
+
+/** Features that need a browser. Corrections are in `corrections.test.ts`. */
+inBrowsers((page) => {
+  const shows = async (expected: string[][]) => expect(await page().settled(page().cells, expected)).toEqual(expected);
+
+  describe('warning before closing', () => {
+    /** Asks the program the way the browser does before it closes the tab. */
+    const warns = () => page().driver.executeScript<boolean>(
+      "const event = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(event); return event.defaultPrevented");
+    const expectWarning = async (expected: boolean) => expect(await page().settled(warns, expected)).toBe(expected);
+
+    test('appears only while there is something to save', async () => {
+      const p = page();
+      await expectWarning(false);
+      await p.importText('Name\nAnna\n');
+      await expectWarning(true);
+      await p.menu('Ohne Tabellendaten speichern');
+      await p.driver.sleep(200);
+      await expectWarning(true);
+      await p.menu('Projekt speichern (Strg+S)');
+      await expectWarning(false);
+      await p.writeTemplate('user');
+      await expectWarning(true);
+      await p.menu('Neues Projekt');
+      await expectWarning(false);
+      await p.click('Rückgängig');
+      await expectWarning(true);
+    });
+
+    test('appears while a cell is being edited', async () => {
+      const p = page();
+      await p.importText('Name\nAnna\n');
+      await p.menu('Projekt speichern (Strg+S)');
+      await expectWarning(false);
+      await p.clickCell(0, 0);
+      await p.type('Bert');
+      await expectWarning(true);
+      await p.type(Key.ESCAPE);
+      await expectWarning(false);
+    });
+
+    test('remembers over a reload whether the project was saved', async () => {
+      const p = page();
+      await p.importText('Name\nAnna\n');
+      const stored = () => p.driver.executeScript<string | null>("return sessionStorage.getItem('rowdini-unsaved')");
+      expect(await p.settled(stored, 'true')).toBe('true');
+      await p.driver.navigate().refresh();
+      await shows([['Anna']]);
+      await expectWarning(true);
+      await p.menu('Projekt speichern (Strg+S)');
+      expect(await p.settled(stored, 'false')).toBe('false');
+      await p.driver.navigate().refresh();
+      await shows([['Anna']]);
+      await expectWarning(false);
+    });
+  });
+
+  describe('find and replace', () => {
+    const TABLE = 'Name;Ort\nAnna;Wien\nBert;Graz\nHanna;Wien\n';
+    const status = () => page().find('.search-status').then((e) => e.getText());
+    const expectStatus = async (expected: string) => expect(await page().settled(status, expected)).toBe(expected);
+
+    test('Ctrl+F finds cells and Enter goes through them', async () => {
+      const p = page();
+      await p.importText(TABLE);
+      await p.clickCell(1, 0);
+      await p.command('f');
+      await p.type('anna');
+      await expectStatus('2 von 2');
+      await p.type(Key.ENTER);
+      await expectStatus('1 von 2');
+      expect(await p.driver.executeScript("return [...document.querySelectorAll('.cell-found')].map((e) => [e.textContent, e.matches('.cell-found-current')])"))
+        .toEqual([['Anna', true], ['Hanna', false]]);
+      await shows([['Anna', 'Wien'], ['Bert', 'Graz'], ['Hanna', 'Wien']]);
+      // The found cell gets the focus.
+      await p.type(Key.ESCAPE);
+      await p.selected([0, 0, 0, 0]);
+      expect(await p.has('.search, .cell-found')).toBe(false);
+    });
+
+    test('finds rows outside the visible part of a long table', async () => {
+      const p = page();
+      await p.menu('Tabelle importieren …');
+      const text = `Name\n${Array.from({ length: 3000 }, (_, i) => `Nr${i + 1}`).join('\n')}`;
+      await p.driver.executeScript(`
+        const field = document.querySelector('#import-text');
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(field, arguments[0]);
+        field.dispatchEvent(new Event('input', { bubbles: true }));`, text);
+      await p.click('Importieren', '//dialog');
+      await p.command('f');
+      await p.type('Nr2871');
+      const current = () => p.driver.executeScript<string | null>("return document.querySelector('.cell-found-current')?.textContent ?? null");
+      expect(await p.settled(current, 'Nr2871')).toBe('Nr2871');
+    });
+
+    test('replaces one cell at a time or all at once, as one undo step', async () => {
+      const p = page();
+      await p.importText(TABLE);
+      await p.command('h');
+      await p.type('Linz');
+      await (await p.find('#search-query')).sendKeys('Wien');
+      await expectStatus('1 von 2');
+      await p.click('Ersetzen');
+      await shows([['Anna', 'Linz'], ['Bert', 'Graz'], ['Hanna', 'Wien']]);
+      await expectStatus('1 von 1');
+      await p.click('Rückgängig');
+      await expectStatus('2 von 2');
+      await p.click('Alle ersetzen');
+      await shows([['Anna', 'Linz'], ['Bert', 'Graz'], ['Hanna', 'Linz']]);
+      await expectStatus('Nichts gefunden');
+      await p.click('Rückgängig');
+      await shows([['Anna', 'Wien'], ['Bert', 'Graz'], ['Hanna', 'Wien']]);
+    });
+
+    test('can be limited to one column', async () => {
+      const p = page();
+      await p.importText('A;B\n1;1\n1;2\n');
+      await p.click('Suchen und ersetzen');
+      await p.type('1');
+      await expectStatus('1 von 3');
+      await (await p.find('#search-column option:nth-child(3)')).click();
+      await expectStatus('1 von 1');
+      await (await p.find('#search-replacement')).sendKeys('9');
+      await p.click('Alle ersetzen');
+      await shows([['1', '9'], ['1', '2']]);
+    });
+  });
+});

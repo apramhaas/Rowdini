@@ -8,6 +8,7 @@ import { generate, templateProblems, type Generated } from '../core/generate';
 import { columnName, emptyProject, isTableUntouched, newId, rowValues, type Block, type Column, type OutputFile, type Project, type Row, type Rule, type RuleSet } from '../core/model';
 import { parseProject, ProjectFileError, serializeProject } from '../core/projectFile';
 import { validate } from '../core/rules';
+import { createSearch, findCells, stepTo } from '../core/search';
 import { availableSets, bindSet, followEdits, removeSet, sameRules, setName, setsOfColumns, unbindSet, updateSets } from '../core/ruleSets';
 import { sortRows, toCsv, type ImportedTable, type SortKey } from '../core/table';
 import { ConditionError, render, renameVariable } from '../core/template';
@@ -19,25 +20,37 @@ import { loadRuleSets, loadSnippets, RuleSetsWindow, SnippetsWindow, storeRuleSe
 import { ImportDialog } from './ImportDialog';
 import { OutputDialog } from './OutputDialog';
 import { applyLanguage, useDarkMode, useSaveFile } from './platform';
+import { EMPTY_SEARCH, SearchBar, type SearchSettings } from './SearchBar';
 import { TemplateEditor } from './TemplateEditor';
 import { useHistory } from './useHistory';
 import { Icon } from './icons';
 
 const STORAGE_KEY = `${APP_ID}-project`;
+const UNSAVED_KEY = `${APP_ID}-unsaved`;
 const ISSUES_SHOWN = 300;
+
+/** States of the project that need no warning before closing: empty, opened or saved as a file. */
+const saved = new WeakSet<Project>();
 
 function loadProject(): Project {
   try {
     const stored = sessionStorage.getItem(STORAGE_KEY);
     if (stored) {
-      const project = JSON.parse(stored);
+      const parsed = JSON.parse(stored);
       // Stored by version 0.1, when the rules belonged to the columns.
-      return project.ruleSets ? project : { ...project, ...setsOfColumns(project.columns) };
+      const project: Project = parsed.ruleSets ? parsed : { ...parsed, ...setsOfColumns(parsed.columns) };
+      if (sessionStorage.getItem(UNSAVED_KEY) === 'false') saved.add(project);
+      return project;
     }
   } catch {
     // Without storage the program starts empty.
   }
-  return emptyProject();
+  return savedProject(emptyProject());
+}
+
+function savedProject(project: Project): Project {
+  saved.add(project);
+  return project;
 }
 
 const mapOutputs = (project: Project, map: (file: OutputFile) => OutputFile): Project => ({
@@ -92,7 +105,11 @@ export function App() {
   const [snippetFileId, setSnippetFileId] = useState<string | null>(null);
   useEffect(() => setSnippetFileId(null), [blockId]);
   const [notice, setNotice] = useState('');
+  /** Changes with every save, so that the stored state follows. */
+  const [savedAt, setSavedAt] = useState(0);
   const opener = useRef<HTMLInputElement>(null);
+  const [searchFocus, setSearchFocus] = useState<{ field: 'query' | 'replacement' } | null>(null);
+  const [searchSettings, setSearchSettings] = useState(EMPTY_SEARCH);
   const [jump, setJump] = useState<{ position: number }>();
   const [topHeight, setTopHeight] = useState(54);
   const [paneWidth, setPaneWidth] = useState(38);
@@ -101,12 +118,23 @@ export function App() {
     const timer = setTimeout(() => {
       try {
         sessionStorage.setItem(STORAGE_KEY, JSON.stringify(project));
+        sessionStorage.setItem(UNSAVED_KEY, String(!saved.has(project)));
       } catch {
         // Full or blocked storage only costs the restored state.
       }
     }, 600);
     return () => clearTimeout(timer);
-  }, [project]);
+  }, [project, savedAt]);
+
+  const current = useRef(project);
+  current.current = project;
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (!saved.has(current.current) || grid.current?.isEditing()) event.preventDefault();
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, []);
 
   const validation = useMemo(() => validate(columns, ruleSets, rows, marker), [columns, ruleSets, rows, marker, lang]);
   const templates = useMemo(() => templateProblems({ columns, marker, outputs }), [columns, marker, outputs, lang]);
@@ -359,6 +387,60 @@ export function App() {
     change((p) => updateSets(p, added));
   };
 
+  // Search ----------------------------------------------------------------
+
+  const searchedColumn = columns.find((c) => c.id === searchSettings.columnId);
+  const search = useMemo(
+    () => (searchFocus ? createSearch(searchSettings.query, searchSettings) : null),
+    [!searchFocus, searchSettings.query, searchSettings.matchCase, searchSettings.wholeCell],
+  );
+  const find = (within: SearchSettings) => {
+    const wanted = createSearch(within.query, within);
+    // A deleted column no longer limits the search.
+    const only = columns.find((c) => c.id === within.columnId)?.id;
+    return wanted ? findCells(shown.rows, columns.map((c) => c.id), wanted, only) : [];
+  };
+  const found = useMemo(() => (searchFocus ? find(searchSettings) : []), [!searchFocus, searchSettings, shown.rows, columns]);
+  const foundIndex = found.findIndex((f) => f.row === focus.row && f.column === focus.column);
+  const openSearch = (field: 'query' | 'replacement') => {
+    // Otherwise the table would also take what is typed into the search field.
+    grid.current?.clearFocus();
+    setSearchFocus({ field });
+  };
+  const closeSearch = () => {
+    setSearchFocus(null);
+    if (currentRow) grid.current?.focusCell(shown.rows.indexOf(currentRow), Math.min(focus.column, columns.length - 1));
+  };
+  const showFound = (list: typeof found, index: number) => {
+    if (index < 0) return;
+    const { row, column } = list[index];
+    grid.current?.clearFocus();
+    grid.current?.reveal(row, column);
+    setFocus({ row, column });
+  };
+  const changeSearch = (next: SearchSettings) => {
+    setSearchSettings(next);
+    const list = find(next);
+    // Stay where the text already matches, otherwise go to the next place.
+    if (!list.some((f) => f.row === focus.row && f.column === focus.column)) showFound(list, stepTo(list, focus));
+  };
+  const stepSearch = (backwards: boolean) => showFound(found, stepTo(found, focus, backwards));
+  const replaceIn = (cells: typeof found) =>
+    setCells(cells.map((f) => {
+      const { id, cells: values } = shown.rows[f.row];
+      const columnId = columns[f.column].id;
+      return { rowId: id, columnId, value: search!.replace(values[columnId] ?? '', searchSettings.replacement) };
+    }));
+  const replaceFound = () => {
+    if (foundIndex >= 0) replaceIn([found[foundIndex]]);
+    // The first press only shows the place, so that nothing changes unseen.
+    stepSearch(false);
+  };
+  const replaceAllFound = () => {
+    replaceIn(found);
+    setNotice(tr('{n} Zellen geändert', { n: formatNumber(found.length) }));
+  };
+
   // Problems --------------------------------------------------------------
 
   const toggleFilter = () => {
@@ -478,6 +560,13 @@ export function App() {
       else opener.current?.click();
       return;
     }
+    // In the template editor and in dialogs the search of the browser is the right one.
+    if ((key === 'f' || key === 'h') && !event.shiftKey && !event.altKey) {
+      if ((event.target as Element).closest?.('.cm-editor, dialog')) return;
+      event.preventDefault();
+      openSearch(key === 'f' ? 'query' : 'replacement');
+      return;
+    }
     // Text fields and the template editor have their own undo.
     if ((event.target as Element).closest?.('input, textarea, .cm-editor')) return;
     if (key === 'z') (event.shiftKey ? redo : undo)();
@@ -489,7 +578,7 @@ export function App() {
     const listener = (event: KeyboardEvent) => {
       // A shortcut works with the table as it is shown, including the cell that is being edited.
       const target = event.target as HTMLElement;
-      const shortcut = event.key === 'F8' || ((event.ctrlKey || event.metaKey) && ['enter', 's', 'o'].includes(event.key.toLowerCase()));
+      const shortcut = event.key === 'F8' || ((event.ctrlKey || event.metaKey) && ['enter', 's', 'o', 'f', 'h'].includes(event.key.toLowerCase()));
       if (shortcut && target.closest?.('revogr-edit')) flushSync(() => target.blur());
       keys.current(event);
     };
@@ -515,27 +604,34 @@ export function App() {
 
   // Files -----------------------------------------------------------------
 
-  const saveAs = async (fileName: string, text: string) => {
+  const saveAs = async (fileName: string, text: string): Promise<boolean> => {
     if (!save) {
       setNotice(tr('Speichern ist in dieser Ansicht nicht möglich.'));
-      return;
+      return false;
     }
     try {
       await save(fileName, new Blob([text], { type: 'text/plain' }));
       setNotice(tr('„{name}“ gespeichert', { name: fileName }));
+      return true;
     } catch {
       setNotice(tr('Die Datei wurde nicht gespeichert.'));
+      return false;
     }
   };
   const baseName = project.name.replace(/[\\/:*?"<>|]+/g, '_');
-  const saveProject = (withRows = true) => saveAs(`${baseName}${EXTENSIONS.project}`, serializeProject(project, withRows));
+  const saveProject = async (withRows = true) => {
+    const done = await saveAs(`${baseName}${EXTENSIONS.project}`, serializeProject(project, withRows));
+    if (!done || (!withRows && rows.length)) return;
+    saved.add(project);
+    setSavedAt(Date.now());
+  };
   const exportTable = () =>
     saveAs(`${baseName}.csv`, `\uFEFF${toCsv([names, ...rows.map((r) => columns.map((c) => r.cells[c.id] ?? ''))])}`);
   const show = (next: Project) => {
     setSort([]);
     setOnlyProblems(false);
     setFocus({ row: 0, column: 0 });
-    change(() => next);
+    change(() => savedProject(next));
     setBlockId(next.outputs[0]?.blocks[0]?.id);
   };
   const openProject = async (chosen: File | undefined) => {
@@ -607,6 +703,7 @@ export function App() {
         <i />
         <button type="button" className="tool" onClick={appendRow} aria-label={tr('Zeile am Ende anfügen')} title={tr('Zeile am Ende anfügen')}><Icon name="addRow" /></button>
         <button type="button" className="tool" onClick={() => insertColumn(columns.length)} aria-label={tr('Spalte am Ende anfügen')} title={tr('Spalte am Ende anfügen')}><Icon name="addColumn" /></button>
+        <button type="button" className="tool" aria-pressed={!!searchFocus} onClick={() => (searchFocus ? closeSearch() : openSearch('query'))} aria-label={tr('Suchen und ersetzen')} title={tr('Suchen und ersetzen (Strg+F)')}><Icon name="search" /></button>
         <button type="button" aria-pressed={ruleSetsOpen} onClick={() => (ruleSetsOpen ? setRuleSetsOpen(false) : openRuleSets())}>{tr('Regelsätze')}</button>
         <span className="spacer" />
         <a className="button" href={HELP_URL[lang]} target="_blank" rel="noopener" title={tr('Öffnet die Hilfe auf GitHub')}>{tr('Hilfe')}</a>
@@ -615,8 +712,15 @@ export function App() {
 
       <main>
         <section className="top" style={{ flexBasis: `${topHeight}%` }} aria-label={tr('Tabelle')}>
+          {searchFocus && (
+            <SearchBar
+              settings={searchSettings} columns={columns} count={found.length} index={foundIndex} focus={searchFocus}
+              onChange={changeSearch} onStep={stepSearch} onReplace={replaceFound} onReplaceAll={replaceAllFound} onClose={closeSearch}
+            />
+          )}
           <Grid
             ref={grid} columns={columns} rows={shown.rows} numbers={shown.numbers} validation={validation} sort={sort} dark={dark}
+            search={search} searchColumnId={searchedColumn?.id} marked={foundIndex < 0 ? undefined : found[foundIndex]}
             onEdit={setCells} onPaste={paste} onSort={toggleSort} onMenu={openGridMenu}
             onFocus={(row, column) => setFocus({ row, column })}
           />

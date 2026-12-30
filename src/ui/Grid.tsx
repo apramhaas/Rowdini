@@ -3,6 +3,7 @@ import { defineCustomElements } from '@revolist/revogrid/loader';
 import { useEffect, useImperativeHandle, useMemo, useRef, type Ref } from 'react';
 import type { Column, Row } from '../core/model';
 import type { Validation } from '../core/rules';
+import type { Found, Search } from '../core/search';
 import { parseClipboard, type SortKey } from '../core/table';
 
 defineCustomElements();
@@ -23,7 +24,12 @@ export interface Selection {
 
 export interface GridHandle {
   focusCell: (row: number, column: number) => void;
+  /** Scrolls to a cell without selecting it. */
+  reveal: (row: number, column: number) => void;
+  clearFocus: () => void;
   selection: () => Promise<Selection | null>;
+  /** Whether a cell editor holds a value that is not in the table yet. */
+  isEditing: () => boolean;
 }
 
 interface Props {
@@ -35,6 +41,12 @@ interface Props {
   validation: Validation;
   sort: SortKey[];
   dark: boolean;
+  /** Marks the cells that are found. */
+  search: Search | null;
+  /** Limits the search to one column. */
+  searchColumnId?: string;
+  /** The found cell that is current. */
+  marked?: Found;
   onEdit: (changes: CellChange[]) => void;
   onPaste: (data: string[][], at: Selection) => void;
   onSort: (columnId: string, add: boolean) => void;
@@ -48,7 +60,7 @@ type Model = Record<string, string>;
 type CellEditor = HTMLElement & { editCell?: { model: Model; prop: string } };
 
 export function Grid(props: Props) {
-  const { columns, rows, numbers, validation, sort, dark } = props;
+  const { columns, rows, numbers, validation, sort, dark, search, searchColumnId, marked } = props;
   const host = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLRevoGridElement>(null);
   const latest = useRef(props);
@@ -72,13 +84,26 @@ export function Grid(props: Props) {
     return cell ? { top: cell.y, bottom: cell.y, left: cell.x, right: cell.x } : null;
   };
 
+  const reveal = async (row: number, column: number) => {
+    await grid.current?.scrollToRow(Math.max(0, row - 3));
+    await grid.current?.scrollToColumnIndex(column);
+  };
+
   useImperativeHandle(props.ref, () => ({
     selection,
+    isEditing: () => {
+      const editor = grid.current?.querySelector<CellEditor>('revogr-edit');
+      const input = editor?.querySelector('input');
+      if (!editor?.editCell || !input) return false;
+      const { model, prop } = editor.editCell;
+      return input.value !== (model[prop] ?? '');
+    },
+    clearFocus: () => grid.current?.clearFocus(),
+    reveal,
     focusCell: async (row, column) => {
       const element = grid.current;
       if (!element) return;
-      await element.scrollToRow(Math.max(0, row - 3));
-      await element.scrollToColumnIndex(column);
+      await reveal(row, column);
       await element.setCellsFocus({ x: column, y: row }, { x: column, y: row });
     },
   }));
@@ -231,11 +256,20 @@ export function Grid(props: Props) {
           h('button', { class: 'column-menu', type: 'button', tabindex: '-1', 'aria-label': tr('Menü für {name}', { name: column.name }) }, '⋯'),
         ]);
       },
-      cellProperties: ({ model }: { model: Model }) => {
-        const issues = latest.current.validation.byCell.get(model.__id)?.get(column.id);
-        if (!issues) return {};
-        const severity = issues.some((issue) => issue.severity === 'error') ? 'cell-error' : 'cell-warning';
-        return { class: { [severity]: true }, title: issues.map((issue) => issue.message).join('\n') };
+      cellProperties: ({ model, rowIndex }: { model: Model; rowIndex: number }) => {
+        const { validation, search, searchColumnId, marked, columns } = latest.current;
+        const issues = validation.byCell.get(model.__id)?.get(column.id);
+        const found = search && (!searchColumnId || searchColumnId === column.id) && search.test(model[column.id] ?? '');
+        if (!issues && !found) return {};
+        return {
+          class: {
+            'cell-error': !!issues?.some((issue) => issue.severity === 'error'),
+            'cell-warning': !!issues?.every((issue) => issue.severity !== 'error'),
+            'cell-found': !!found,
+            'cell-found-current': !!found && marked?.row === rowIndex && columns[marked.column]?.id === column.id,
+          },
+          ...(issues && { title: issues.map((issue) => issue.message).join('\n') }),
+        };
       },
     })) as unknown as HTMLRevoGridElement['columns'];
   }, [columns, sort, language()]);
@@ -253,7 +287,7 @@ export function Grid(props: Props) {
 
   useEffect(() => {
     grid.current?.refresh?.('all');
-  }, [validation]);
+  }, [validation, search, searchColumnId, marked?.row, marked?.column]);
 
   return <div className="grid-host" ref={host} />;
 }

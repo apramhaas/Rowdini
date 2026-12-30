@@ -63,6 +63,28 @@ export const EN: Record<string, string> = {
   'Spalte löschen': 'Delete column',
   '{n} Regelsätze': '{n} rule sets',
 
+  // Search
+  'Suchen und ersetzen': 'Find and replace',
+  'Suchen und ersetzen (Strg+F)': 'Find and replace (Ctrl+F)',
+  'Suchen': 'Find',
+  'Suchen in': 'Find in',
+  'Alle Spalten': 'All columns',
+  'Ersetzen durch': 'Replace with',
+  'Ersetzen': 'Replace',
+  'Alle ersetzen': 'Replace all',
+  'Groß-/Kleinschreibung': 'Match case',
+  'Ganze Zelle': 'Whole cell',
+  'Voriger Treffer': 'Previous match',
+  'Voriger Treffer (Umschalt+Enter)': 'Previous match (Shift+Enter)',
+  'Nächster Treffer': 'Next match',
+  'Nächster Treffer (Enter)': 'Next match (Enter)',
+  'Nichts gefunden': 'Nothing found',
+  '{n} gefunden': '{n} found',
+  '{i} von {n}': '{i} of {n}',
+  'Suche schließen': 'Close search',
+  'Suche schließen (Esc)': 'Close search (Esc)',
+  '{n} Zellen geändert': '{n} cells changed',
+
   // Output files and blocks
   'Vorlage': 'Template',
   'Ausgabedateien': 'Output files',
