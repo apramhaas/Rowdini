@@ -198,7 +198,8 @@ export const EN: Record<string, string> = {
   // Output
   'Ausgabe gesperrt': 'Output blocked',
   'Es gibt Warnungen': 'There are warnings',
-  'Behebe zuerst die Fehler. Wenn eine Prüfregel zu streng ist, stelle sie auf „Warnung“.': 'Fix the errors first. If a rule is too strict, set it to “Warning”.',
+  'Behebe zuerst die Fehler.': 'Fix the errors first.',
+  'Wenn eine Prüfregel zu streng ist, stelle sie auf „Warnung“.': 'If a rule is too strict, set it to “Warning”.',
   'Du kannst die Dateien trotzdem erzeugen oder die Stellen vorher ansehen.': 'You can generate the files anyway or look at the places first.',
   'Fehler in der Tabelle': 'errors in the table',
   'Regeln mit ungültigen Einstellungen': 'rules with invalid settings',
@@ -320,6 +321,7 @@ export const EN: Record<string, string> = {
   '{column} „{key}“: „{name}“ ist nicht einheitlich. Verwendet wird „{value}“ aus Zeile {n}, abweichend ist Zeile {other}.': '{column} “{key}”: “{name}” differs. “{value}” from row {n} is used, row {other} is different.',
   'Der Dateiname „{name}“ ist nicht erlaubt.': 'The file name “{name}” is not allowed.',
   'Der Dateiname „{name}“ kommt mehrfach vor.': 'The file name “{name}” occurs more than once.',
+  'Der Dateiname „{name}“ kommt mehrfach vor, nachdem ungültige Zeichen durch „_“ ersetzt wurden.': 'The file name “{name}” occurs more than once after invalid characters were replaced with “_”.',
 
   'der Inhalt': 'The content',
 
