@@ -2,6 +2,7 @@ import { APP_ID, APP_NAME, EXTENSIONS, HELP_URL } from '../app';
 import { formatNumber, language, tr } from '../i18n';
 import { APP_COMMIT, APP_VERSION } from '../version';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { mergeByName, type Snippet } from '../core/library';
 import { generate, templateProblems, type Generated } from '../core/generate';
 import { columnName, emptyProject, isTableUntouched, newId, rowValues, type Block, type Column, type OutputFile, type Project, type Row, type Rule, type RuleSet } from '../core/model';
@@ -480,7 +481,13 @@ export function App() {
     event.preventDefault();
   };
   useEffect(() => {
-    const listener = (event: KeyboardEvent) => keys.current(event);
+    const listener = (event: KeyboardEvent) => {
+      // A shortcut works with the table as it is shown, including the cell that is being edited.
+      const target = event.target as HTMLElement;
+      const shortcut = event.key === 'F8' || ((event.ctrlKey || event.metaKey) && ['enter', 's', 'o'].includes(event.key.toLowerCase()));
+      if (shortcut && target.closest?.('revogr-edit')) flushSync(() => target.blur());
+      keys.current(event);
+    };
     window.addEventListener('keydown', listener, true);
     return () => window.removeEventListener('keydown', listener, true);
   }, []);

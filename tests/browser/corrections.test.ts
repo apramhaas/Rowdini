@@ -112,6 +112,78 @@ inBrowsers((page) => {
     });
   });
 
+  // The value used to be lost unless Enter or Tab was pressed.
+  describe('leaving an edited cell', () => {
+    /** Waits for the cell editor. The tests would otherwise press the next key sooner than a person can. */
+    const typeIntoCell = async (value: string) => {
+      const p = page();
+      await p.type(value);
+      const editor = () => p.driver.executeScript<string | null>(
+        "return document.activeElement.closest('revogr-edit') ? document.activeElement.value : null");
+      expect(await p.settled(editor, value)).toBe(value);
+    };
+    const edit = async (value: string) => {
+      const p = page();
+      await p.importText('Name;Ort\nBert;Graz\nCarl;Linz\n');
+      await p.clickCell(0, 0);
+      await typeIntoCell(value);
+      return p;
+    };
+    const shows = async (expected: string[][]) => expect(await page().settled(page().cells, expected)).toEqual(expected);
+
+    test('a click on another cell keeps the value, as one undo step', async () => {
+      const p = await edit('Anne');
+      await p.clickCell(1, 1);
+      await shows([['Anne', 'Graz'], ['Carl', 'Linz']]);
+      await p.command('z');
+      await shows([['Bert', 'Graz'], ['Carl', 'Linz']]);
+    });
+
+    test('a click outside the table keeps the value', async () => {
+      const p = await edit('Anne');
+      await (await p.find('.status .version')).click();
+      await shows([['Anne', 'Graz'], ['Carl', 'Linz']]);
+    });
+
+    test('a click on a column heading sorts with the value', async () => {
+      const p = await edit('Zoe');
+      await (await p.find('.column-name')).click();
+      await shows([['Carl', 'Linz'], ['Zoe', 'Graz']]);
+    });
+
+    test('a shortcut uses the value', async () => {
+      const p = page();
+      await p.importText('Name\nBert\n');
+      await p.writeTemplate('user %Name%');
+      await p.clickCell(0, 0);
+      await typeIntoCell('Anne');
+      await p.command(Key.ENTER);
+      expect(await (await p.find('pre.output')).getText()).toContain('user Anne');
+    });
+
+    test('Escape discards the value', async () => {
+      const p = await edit('Anne');
+      await p.type(Key.ESCAPE);
+      await p.clickCell(1, 1);
+      await shows([['Bert', 'Graz'], ['Carl', 'Linz']]);
+    });
+
+    test('Enter and Tab keep the value and move on', async () => {
+      const p = await edit('Anne');
+      // Not `selected`: Chrome sometimes leaves the focus on the page after Enter. The table handles keys there too.
+      const cell = () => p.driver.executeScript<number[]>(
+        "return document.querySelector('revo-grid').getFocused().then((focused) => [focused?.cell.y, focused?.cell.x])");
+      await p.type(Key.ENTER);
+      expect(await p.settled(cell, [1, 0])).toEqual([1, 0]);
+      // RevoGrid needs about 50 ms after Enter until it takes every key. A person is slower.
+      await p.driver.sleep(200);
+      await typeIntoCell('Dora');
+      await p.type(Key.TAB);
+      expect(await p.settled(cell, [1, 1])).toEqual([1, 1]);
+      await shows([['Anne', 'Graz'], ['Dora', 'Linz']]);
+    });
+  });
+
   describe('windows and dialogs', () => {
     test.each([['Regelsätze …', 'Regelsätze'], ['Bausteine …', 'Bausteine']])('%s always opens centred', async (item, label) => {
       const p = page();

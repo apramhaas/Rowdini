@@ -44,6 +44,9 @@ interface Props {
 
 type Model = Record<string, string>;
 
+/** Properties of RevoGrid's element for the open cell editor. */
+type CellEditor = HTMLElement & { editCell?: { model: Model; prop: string } };
+
 export function Grid(props: Props) {
   const { columns, rows, numbers, validation, sort, dark } = props;
   const host = useRef<HTMLDivElement>(null);
@@ -135,6 +138,23 @@ export function Grid(props: Props) {
       onPaste(data, { top: 0, bottom: 0, left: 0, right: 0 });
     };
     document.addEventListener('paste', pasteIntoEmpty, true);
+
+    // Leaving the cell editor keeps the value, as in Excel. RevoGrid's own `applyOnClose` saves only after
+    // the editor is gone, which is too late for whatever the same click starts, such as sorting or saving.
+    // Enter, Tab and Escape stay with RevoGrid, which saves or discards and moves on.
+    let closedByKey: EventTarget | null = null;
+    dom.addEventListener('keydown', (event) => {
+      if (['Enter', 'Tab', 'Escape'].includes(event.key) && !event.isComposing) closedByKey = event.target;
+    }, true);
+    dom.addEventListener('focusout', (event) => {
+      const input = event.target as HTMLInputElement;
+      const editor = input.closest<CellEditor>('revogr-edit');
+      // The input stays the active element if only the browser window loses the focus.
+      if (!editor?.editCell || input === closedByKey || !document.hasFocus()) return;
+      const { model, prop } = editor.editCell;
+      latest.current.onEdit([{ rowId: model.__id, columnId: String(prop), value: input.value }]);
+      editor.closest('revogr-overlay-selection')?.dispatchEvent(new CustomEvent('canceledit'));
+    });
 
     const position = (target: EventTarget | null) => {
       const cell = (target as Element | null)?.closest<HTMLElement>('.rgCell, .rgHeaderCell');
