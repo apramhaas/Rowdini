@@ -117,6 +117,12 @@ export function Grid(props: Props) {
       latest.current.onFocus(event.detail.rowIndex, event.detail.colIndex);
     });
 
+    // Firefox sends clipboard events to the text selection, not to the focused element. A selection
+    // left in the template editor would therefore receive what is meant for the table.
+    dom.addEventListener('focusin', (event) => {
+      if (!(event.target as Element).closest('input, textarea, select, [contenteditable="true"]')) getSelection()?.removeAllRanges();
+    });
+
     // Without rows there is no cell that could take the focus and with it the clipboard.
     const pasteIntoEmpty = (event: ClipboardEvent) => {
       const { rows: current, numbers: filtered, onPaste } = latest.current;
