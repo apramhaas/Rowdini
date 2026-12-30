@@ -20,16 +20,16 @@ If you only want to have a look, open `Finished.rowdini.json` with **File ▾ �
 
 Rules are kept in named rule sets that contain no column names. That is why they fit any table.
 
-1. Choose **File ▾ → Rule sets …**, click **Import …** and choose `Rules.rowdini-rules.json`. Close the window.
-2. Click **Rules**. Choose the column at the top of the window and the rule set at the bottom under **+ Bind rule set …**:
+1. Click **Rule sets** at the top, then **Import …** and choose `Rules.rowdini-rules.json`.
+2. Click **Edit** next to a rule set and tick its columns under **Bound to**. **← All rule sets** takes you back to the list:
 
-| Column | Rule sets |
+| Rule set | Columns |
 | --- | --- |
-| Number | Phone number |
-| LastName | Required, Short name |
-| Device | Device type |
-| Site | Required |
-| Group | Digits only |
+| Device type | Device |
+| Digits only | Group |
+| Phone number | Number |
+| Required | LastName, Site |
+| Short name | LastName |
 
 “Required” now belongs to two columns. If you change the rule set, the change applies to both.
 

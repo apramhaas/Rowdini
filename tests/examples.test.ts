@@ -23,11 +23,13 @@ test.each(SETS)('the tutorial files in examples/$folder match the tutorial', (se
   expect(table.rows).toHaveLength(12);
   const ruleSets = parseRuleSets(read(`${set.rules}.rowdini-rules.json`));
   // The bindings are the table in the tutorial.
-  const bindings = new Map([...read('Tutorial.md').split('## 2.')[1].split('## 3.')[0].matchAll(/^\| (\w+) \| (.+) \|$/gm)]
-    .slice(1).map((m) => [m[1], m[2].split(', ')]));
-  expect(bindings.size).toBe(5);
+  const bindings = [...read('Tutorial.md').split('## 2.')[1].split('## 3.')[0].matchAll(/^\| ([^|]+) \| ([^|]+) \|$/gm)]
+    .slice(2).map((m) => ({ set: m[1], columns: m[2].split(', ') }));
+  expect(bindings.map((b) => b.set).sort()).toEqual(ruleSets.map((s) => s.name).sort());
+  expect(bindings.flatMap((b) => b.columns).filter((name) => !table.headings.includes(name))).toEqual([]);
+  const boundTo = (column: string) => bindings.filter((b) => b.columns.includes(column)).map((b) => b.set).sort();
   const columns = table.headings.map((name) => ({
-    id: name, name, ruleSets: (bindings.get(name) ?? []).map((bound) => ruleSets.find((s) => s.name === bound)!.id),
+    id: name, name, ruleSets: boundTo(name).map((bound) => ruleSets.find((s) => s.name === bound)!.id),
   }));
   const rows = table.rows.map((cells, i) => ({ id: String(i), cells: Object.fromEntries(columns.map((c, x) => [c.id, cells[x]])) }));
   // The tutorial counts these problems.
@@ -35,8 +37,8 @@ test.each(SETS)('the tutorial files in examples/$folder match the tutorial', (se
   expect([errors, warnings]).toEqual([4, 3]);
 
   const project = parseProject(read(`${set.done}.rowdini.json`));
-  expect(project.columns.map((c) => c.ruleSets.map((id) => project.ruleSets.find((s) => s.id === id)!.name)))
-    .toEqual(table.headings.map((name) => bindings.get(name) ?? []));
+  expect(project.columns.map((c) => c.ruleSets.map((id) => project.ruleSets.find((s) => s.id === id)!.name).sort()))
+    .toEqual(table.headings.map(boundTo));
   const blocks = project.outputs.flatMap((output) => output.blocks.map(({ name, type, text: t }) => ({ name, type, text: t })));
   expect(parseSnippets(read(`${set.snippets}.rowdini-snippets.json`))).toMatchObject(blocks);
   const checked = validate(project.columns, project.ruleSets, project.rows, project.marker);

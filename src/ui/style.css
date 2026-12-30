@@ -78,18 +78,13 @@ revo-grid .rgCell.cell-warning { background: var(--warning-bg); }
 .window > header { display: flex; gap: 8px; align-items: center; padding: 6px 8px 6px 12px; background: var(--bg); border-bottom: 1px solid var(--line); cursor: move; touch-action: none; user-select: none; }
 .window > footer { display: flex; gap: 6px; padding: 8px 22px 8px 10px; border-top: 1px solid var(--line); }
 .window-resize { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, transparent 55%, var(--muted) 55% 62%, transparent 62% 74%, var(--muted) 74% 81%, transparent 81%); }
-.window > header label { flex: 1; display: flex; align-items: center; gap: 8px; white-space: nowrap; font-weight: 600; }
 .rules-list { flex: 1; overflow-y: auto; }
-.rule { display: grid; gap: 8px; padding: 8px 10px 12px; border-bottom: 1px solid var(--line); }
+.rule { display: grid; gap: 8px; margin: 14px 12px; padding: 10px 12px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
 .rule-head { display: flex; align-items: center; gap: 8px; }
 .rule-count { flex: 1; font-size: 13px; color: var(--muted); }
-.rule-set { border-bottom: 2px solid var(--line); }
-.rule-set-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--bg); border-bottom: 1px solid var(--line); }
-.rule-set-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; text-align: left; }
-.rule-set .hint { margin: 0; padding: 8px 10px 0; }
-.rule-add { width: calc(100% - 20px); margin: 8px 10px; }
+.rule-add { width: calc(100% - 24px); margin: 0 12px 14px; }
+.bindings + .rule-add, .set-state + .rule-add { margin-top: 14px; }
 .window > footer button { flex: none; }
-.window > footer select { min-width: 0; }
 .bindings { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 8px 10px; border: 0; border-bottom: 1px solid var(--line); }
 .bindings legend { float: left; width: 100%; padding: 0; font-size: 13px; color: var(--muted); }
 .set-state { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; background: var(--warning-bg); }
@@ -101,7 +96,7 @@ revo-grid .rgCell.cell-warning { background: var(--warning-bg); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .checks { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .check { display: flex; align-items: center; gap: 6px; }
-.severity { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.severity { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .severity button { flex: 1; height: 28px; border-radius: 0; font-size: 13px; }
 .severity button[aria-pressed='true']:first-child { background: var(--warning-bg); }
 .severity button[aria-pressed='true']:last-child { background: var(--error-bg); }

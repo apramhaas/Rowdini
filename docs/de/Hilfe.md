@@ -108,15 +108,15 @@ Gut zu wissen:
 
 Regeln finden Fehler in den Daten, bevor sie in einer Datei landen. Sie stehen in Regelsätzen. Ein Regelsatz enthält keine Spaltennamen und passt deshalb zu jeder Tabelle. Du kannst ihn an mehrere Spalten binden, und eine Spalte kann mehrere Regelsätze haben.
 
-![Fenster Prüfregeln mit einem gebundenen Regelsatz](regeln.png)
+![Fenster Regelsätze mit einem geöffneten Regelsatz](regeln.png)
 
 ### Regelsatz anlegen und binden
 
-1. Wähle **Datei ▾ → Regelsätze …** und klicke auf **+ Neuer Regelsatz**.
+1. Klicke oben auf **Regelsätze** und dann auf **+ Neuer Regelsatz**.
 2. Gib einen Namen ein und füge mit **+ Regel hinzufügen …** Regeln hinzu.
 3. Hake unter **Gebunden an** die Spalten an, für die der Regelsatz gilt.
 
-Oder von der Spalte aus: Klicke auf **Prüfregeln**, wähle oben die Spalte und unten bei **+ Regelsatz binden …** den Regelsatz. **Lösen** hebt die Bindung auf, der Regelsatz bleibt erhalten.
+Entfernst du einen Haken, ist die Spalte nicht mehr gebunden. Der Regelsatz bleibt erhalten. Einen vorhandenen Regelsatz öffnest du mit **Bearbeiten** oder über das Menü **⋯** einer Spalte, an die er gebunden ist.
 
 Eine Änderung an einem Regelsatz gilt für alle Spalten, an die er gebunden ist.
 

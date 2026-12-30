@@ -189,22 +189,59 @@ inBrowsers((page) => {
       const p = page();
       await p.menu(item);
       expect(await p.offCentre(label)).toEqual([0, 0]);
-      await p.drag(await p.find('.window header strong'), -200, 100);
-      expect(await p.offCentre(label)).toEqual([200, 100]);
+      await p.drag(await p.find('.window header strong'), -200, 50);
+      expect(await p.offCentre(label)).toEqual([200, 50]);
       await p.click(`${label} schließen`);
       await p.menu(item);
       expect(await p.offCentre(label)).toEqual([0, 0]);
     });
 
-    test('the rules window always opens centred', async () => {
+    test('a window moved with the arrow keys opens centred again', async () => {
       const p = page();
-      await p.click('Prüfregeln');
-      await p.window('Prüfregeln');
+      await p.click('Regelsätze');
+      await p.window('Regelsätze');
       await p.type(Key.ARROW_LEFT, Key.ARROW_DOWN);
-      expect(await p.offCentre('Prüfregeln')).toEqual([20, 20]);
-      await p.click('Prüfregeln schließen');
-      await p.click('Prüfregeln');
-      expect(await p.offCentre('Prüfregeln')).toEqual([0, 0]);
+      expect(await p.offCentre('Regelsätze')).toEqual([20, 20]);
+      await p.click('Regelsätze schließen');
+      await p.click('Regelsätze');
+      expect(await p.offCentre('Regelsätze')).toEqual([0, 0]);
+    });
+
+    test('rule sets have one window, for the toolbar, the menu and the columns', async () => {
+      const p = page();
+      const windows = () => p.driver.executeScript<string[]>(
+        "return [...document.querySelectorAll('.window')].map((e) => e.getAttribute('aria-label') + ': ' + e.querySelector('.window-title').textContent)");
+      await p.importText('Name;Ort\nAnna;Wien\n');
+      await p.click('Regelsätze');
+      await p.click('+ Neuer Regelsatz');
+      await p.type('Pflicht', Key.ENTER);
+      await (await p.find('.bindings input')).click();
+      await p.menu('Regelsätze …');
+      expect(await p.settled(windows, ['Regelsätze: Regelsätze'])).toEqual(['Regelsätze: Regelsätze']);
+      await p.click('Regelsätze');
+      expect(await p.settled(windows, [])).toEqual([]);
+
+      await p.click('Menü für Name');
+      await p.click('Regelsatz „Pflicht“ …', '//*[@role="menu"]');
+      expect(await p.settled(windows, ['Regelsätze: Regelsatz „Pflicht“'])).toEqual(['Regelsätze: Regelsatz „Pflicht“']);
+      // Large, but the toolbar stays reachable.
+      const { y, width, height } = await (await p.window('Regelsätze')).getRect();
+      const toolbar = await (await p.find('.toolbar')).getRect();
+      expect([width, height > 550, y >= toolbar.height]).toEqual([680, true, true]);
+    });
+
+    test('the rules of a rule set are separate, shaded blocks', async () => {
+      const p = page();
+      await p.click('Regelsätze');
+      await p.click('+ Neuer Regelsatz');
+      await p.type('Zwei', Key.ENTER);
+      for (const type of ['required', 'unique']) await (await p.find(`.rule-add option[value="${type}"]`)).click();
+      const look = () => p.driver.executeScript<unknown[]>(`
+        const rules = [...document.querySelectorAll('.rule')];
+        const [first, second] = rules.map((e) => e.getBoundingClientRect());
+        const color = (e) => getComputedStyle(e).backgroundColor;
+        return [rules.length, second && second.top - first.bottom >= 10, rules.every((e) => color(e) !== color(e.closest('.window')))]`);
+      expect(await p.settled(look, [2, true, true])).toEqual([2, true, true]);
     });
 
     const project = () => page().find('.toolbar h1 small').then((e) => e.getText());

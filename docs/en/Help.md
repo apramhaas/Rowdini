@@ -108,15 +108,15 @@ Good to know:
 
 Rules find errors in the data before they end up in a file. They are kept in rule sets. A rule set contains no column names, so it fits any table. You can bind it to several columns, and a column can have several rule sets.
 
-![The Rules window with a bound rule set](rules.png)
+![The Rule sets window with an opened rule set](rules.png)
 
 ### Creating and binding a rule set
 
-1. Choose **File ▾ → Rule sets …** and click **+ New rule set**.
+1. Click **Rule sets** at the top, then **+ New rule set**.
 2. Enter a name and add rules with **+ Add rule …**.
 3. Under **Bound to**, tick the columns the rule set applies to.
 
-Or start from the column: click **Rules**, choose the column at the top and the rule set at the bottom under **+ Bind rule set …**. **Unbind** removes the connection, the rule set is kept.
+If you clear a tick, the column is no longer bound. The rule set is kept. Open an existing rule set with **Edit** or from the **⋯** menu of a column it is bound to.
 
 A change to a rule set applies to all columns it is bound to.
 
