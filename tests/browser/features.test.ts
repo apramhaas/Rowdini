@@ -84,6 +84,34 @@ inBrowsers((page) => {
       expect(await stored()).toBe(null);
     });
 
+    test('toolbar, column headings, row numbers and cells have different, readable colors in both', async () => {
+      const p = page();
+      await p.importText('Name\nAnna\nBert\n');
+      await shows([['Anna'], ['Bert']]);
+      /** Background of each part, and the contrast of its text. */
+      const parts = () => p.driver.executeScript<[string, number][]>(`
+        const channels = (color) => color.match(/[\\d.]+/g).map(Number);
+        const luminance = (color) => channels(color).slice(0, 3)
+          .map((c) => (c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4))
+          .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+        return ['.toolbar h1', '.toolbar small', '.toolbar .primary', '.column-name', '.rowHeaders [data-rgrow="1"]', '.rgCol [data-rgrow="1"]'].map((css) => {
+          const element = document.querySelector(css);
+          let behind = element;
+          while (channels(getComputedStyle(behind).backgroundColor)[3] === 0) behind = behind.parentElement;
+          const background = getComputedStyle(behind).backgroundColor;
+          const [dark, light] = [luminance(getComputedStyle(element).color), luminance(background)].sort((a, b) => a - b);
+          return [background, (light + 0.05) / (dark + 0.05)];
+        })`);
+      const system = await systemIsDark();
+      for (const dark of [system, !system]) {
+        if (dark !== system) await p.click(label(system));
+        await expectLook(dark);
+        const [toolbar, small, primary, heading, number, cell] = await parts();
+        expect(new Set([toolbar, heading, number, cell].map(([background]) => background)).size).toBe(4);
+        for (const [, contrast] of [toolbar, small, primary, heading, number, cell]) expect(contrast).toBeGreaterThan(4.5);
+      }
+    });
+
     test('can be switched where storage is blocked', async () => {
       const p = page();
       await p.openSandboxed();

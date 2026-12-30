@@ -15,6 +15,11 @@
   --warning-bg: light-dark(#fdeab8, #4d3b10);
   --variable: light-dark(#1550b8, #8fb9ff);
   --comment: light-dark(#38752e, #8ccb7f);
+  --toolbar: light-dark(#0c5249, #0e3f39);
+  --column-head: light-dark(#d9d9d9, #3e3e3e);
+  --row-head: light-dark(#ececec, #2d2d2d);
+  --head-current: light-dark(#c6c6c6, #525252);
+  --head-line: light-dark(#b9b9b9, #575757);
   --mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
 }
 :root[data-theme='light'] { color-scheme: light; }
@@ -44,7 +49,11 @@ p { margin: 0; }
 .is-warning { color: var(--warning); }
 
 .app { display: flex; flex-direction: column; height: 100%; }
-.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px 12px; background: var(--toolbar); color: #ffffff; }
+/* The bar is dark in both modes, so everything on it needs its own colors. */
+.toolbar { --muted: #b9d9d3; --line: #3b7a71; --hover: #1c675d; --selection: #2a7a6e; --accent: light-dark(#ffffff, #5cc7b6); --on-accent: #0b3f38; }
+.toolbar button.primary:hover { filter: none; opacity: 0.88; }
+.toolbar button.primary:focus-visible { outline-offset: 2px; }
 .toolbar h1 { margin: 0 14px 0 0; font-size: 16px; }
 .toolbar small { margin-left: 4px; font-weight: 400; color: var(--muted); }
 .toolbar i { width: 1px; height: 20px; margin: 0 6px; background: var(--line); }
@@ -72,10 +81,14 @@ main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .column-head { display: flex; align-items: center; gap: 6px; width: 100%; }
 revo-grid .rgHeaderCell .header-content { width: 100%; }
 revo-grid .rgCell, revo-grid .rgHeaderCell { border-right: 1px solid var(--line); }
+revo-grid .header-wrapper { background: var(--column-head); }
+.app .grid-host revo-grid[theme] .rowHeaders { background: var(--row-head); }
+revo-grid[theme] revogr-header .rgHeaderCell.focused-cell, .app revo-grid[theme] .rowHeaders .rgRow.focused-rgRow { background: var(--head-current); }
+revo-grid .rgHeaderCell, revo-grid .rowHeaders .rgCell { border-right-color: var(--head-line); }
 revo-grid .rgHeaderCell { text-transform: none; font-size: 13px; cursor: pointer; }
 .column-name { overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .column-sort { font-size: 10px; color: var(--accent); }
-.column-rules { padding: 0 5px; border-radius: 8px; background: var(--selection); font-size: 11px; line-height: 16px; }
+.column-rules { padding: 0 5px; border-radius: 8px; background: var(--panel); font-size: 11px; line-height: 16px; }
 button.column-menu { margin-left: auto; height: 22px; min-height: 0; padding: 0 5px; line-height: 20px; }
 revo-grid .rgCell.cell-error { background: var(--error-bg); box-shadow: inset 0 0 0 1px var(--error); }
 revo-grid .rgCell.cell-warning { background: var(--warning-bg); }
