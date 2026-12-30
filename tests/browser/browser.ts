@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { Browser, Builder, By, Key, Origin, until, type WebDriver, type WebElement } from 'selenium-webdriver';
+import { Browser, Builder, By, error, Key, Origin, until, type WebDriver, type WebElement } from 'selenium-webdriver';
 import { Options as ChromeOptions } from 'selenium-webdriver/chrome';
 import { Options as FirefoxOptions } from 'selenium-webdriver/firefox';
 import { afterAll, beforeAll, beforeEach, describe } from 'vitest';
@@ -103,19 +103,36 @@ export class Page {
     return rows;`);
   async clickCell(row: number, column: number) {
     const css = `.rgCell[data-rgrow="${row}"][data-rgcol="${column}"]`;
-    const cell = await this.driver.wait(() => this.driver.executeScript<WebElement | null>(
-      'return [...document.querySelectorAll(arguments[0])].find((e) => !e.closest(".rowHeaders")) ?? null', css), WAIT);
-    await cell!.click();
+    await this.driver.wait(async () => {
+      const cell = await this.driver.executeScript<WebElement | null>(
+        'return [...document.querySelectorAll(arguments[0])].find((e) => !e.closest(".rowHeaders")) ?? null', css);
+      try {
+        await cell?.click();
+        return !!cell;
+      } catch (problem) {
+        // The table is still being drawn.
+        if (problem instanceof error.ElementNotInteractableError || problem instanceof error.StaleElementReferenceError) return false;
+        throw problem;
+      }
+    }, WAIT, `Cell ${row}, ${column}`);
     await this.selected([column, row, column, row]);
   }
   async clickRowNumber(row: number) {
     await (await this.find(`.rowHeaders .rgCell[data-rgrow="${row}"]`)).click();
     await this.selected([0, row, (await this.headings()).length - 1, row]);
   }
-  /** Waits for the table, which follows a click with a short delay: first and last column and row. */
-  selected = (range: number[]) => this.driver.wait(() => this.driver.executeScript<boolean>(`
-    return document.querySelector('revo-grid').getSelectedRange().then((range) =>
-      !!range && String([range.x, range.y, range.x1, range.y1]) === String(arguments[0]))`, range), WAIT, `Selection ${range}`);
+  /**
+   * Waits until a range, given as first and last column and row, is selected and its first cell has the
+   * focus. The table moves the focus some milliseconds after the click. Keys pressed before that
+   * would go to the element used last.
+   */
+  selected = (range: [left: number, top: number, right: number, bottom: number]) =>
+    this.driver.wait(() => this.driver.executeScript<boolean>(`
+      const [left, top] = arguments[0];
+      const { rgcol, rgrow } = document.activeElement?.closest('.rgCell')?.dataset ?? {};
+      return document.querySelector('revo-grid').getSelectedRange().then((range) =>
+        !!range && String([range.x, range.y, range.x1, range.y1]) === String(arguments[0]) && Number(rgcol) === left && Number(rgrow) === top)`,
+    range), WAIT, `Selection ${range}`);
 
   // Template editor ----------------------------------------------------------
 
