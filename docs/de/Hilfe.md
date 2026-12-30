@@ -89,7 +89,7 @@ Die Tabelle lässt sich ähnlich wie Excel bedienen.
 
 | Aufgabe | So geht es |
 | --- | --- |
-| Zelle ändern | Auswählen und tippen |
+| Zelle ändern | Auswählen und tippen. **Enter**, **Tab** oder ein Klick daneben übernimmt den Wert, **Esc** verwirft ihn. |
 | Aus Excel übernehmen | Bereich in Excel kopieren, Zielzelle auswählen, **Strg+V**. Fehlende Zeilen und Spalten entstehen von selbst. Hat die Tabelle noch keine Zeilen, genügt **Strg+V**. |
 | Zeile oder Spalte anfügen | Symbole in der Werkzeugleiste |
 | Zeilen einfügen oder löschen | Rechtsklick auf die Zeile, auch für mehrere ausgewählte Zeilen |
