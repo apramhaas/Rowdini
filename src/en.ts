@@ -37,6 +37,8 @@ export const EN: Record<string, string> = {
   'Strg+Enter': 'Ctrl+Enter',
   'Hilfe': 'Help',
   'Öffnet die Hilfe auf GitHub': 'Opens the help on GitHub',
+  'Helle Ansicht einschalten': 'Switch to light mode',
+  'Dunkle Ansicht einschalten': 'Switch to dark mode',
   '„{name}“ gespeichert': '“{name}” saved',
   '„{name}“ geöffnet': '“{name}” opened',
   '„{name}“ geöffnet. Rückgängig holt das ungespeicherte Projekt zurück.': '“{name}” opened. Undo brings back the unsaved project.',

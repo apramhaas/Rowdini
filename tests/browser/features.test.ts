@@ -58,6 +58,42 @@ inBrowsers((page) => {
     });
   });
 
+  describe('light and dark mode', () => {
+    /** Brightness of the page, and whether the table follows it. */
+    const look = () => page().driver.executeScript<[string, string]>(`
+      const channels = getComputedStyle(document.body).backgroundColor.match(/[\\d.]+/g).map(Number);
+      return [channels[0] > 128 ? 'light' : 'dark', document.querySelector('revo-grid').theme]`);
+    const expectLook = async (dark: boolean) => {
+      const expected: [string, string] = dark ? ['dark', 'darkCompact'] : ['light', 'compact'];
+      expect(await page().settled(look, expected)).toEqual(expected);
+    };
+    const systemIsDark = () => page().driver.executeScript<boolean>("return matchMedia('(prefers-color-scheme: dark)').matches");
+    const label = (dark: boolean) => (dark ? 'Helle Ansicht einschalten' : 'Dunkle Ansicht einschalten');
+    const stored = () => page().driver.executeScript<string | null>("return localStorage.getItem('rowdini-theme')");
+
+    test('follows the system until it is switched, and remembers the choice', async () => {
+      const p = page();
+      const system = await systemIsDark();
+      await expectLook(system);
+      await p.click(label(system));
+      await expectLook(!system);
+      await p.driver.navigate().refresh();
+      await expectLook(!system);
+      await p.click(label(!system));
+      await expectLook(system);
+      expect(await stored()).toBe(null);
+    });
+
+    test('can be switched where storage is blocked', async () => {
+      const p = page();
+      await p.openSandboxed();
+      const system = await systemIsDark();
+      // The label depends on the language of the browser here.
+      await (await p.find('.toolbar a + button')).click();
+      await expectLook(!system);
+    });
+  });
+
   describe('find and replace', () => {
     const TABLE = 'Name;Ort\nAnna;Wien\nBert;Graz\nHanna;Wien\n';
     const status = () => page().find('.search-status').then((e) => e.getText());

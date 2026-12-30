@@ -43,6 +43,8 @@ flowchart LR
 
 Das Programm läuft vollständig im Browser. Tabellen und Vorlagen verlassen deinen Rechner nicht.
 
+Oben rechts öffnet das eingekreiste Fragezeichen diese Hilfe. Mond und Sonne daneben schalten zwischen heller und dunkler Ansicht um, und der Browser merkt sich deine Wahl. Solange du nichts umschaltest, richtet sich Rowdini nach deinem System.
+
 ## Projekte und Ausgabedateien anlegen
 
 ### Projekt
@@ -138,7 +140,7 @@ Regeln finden Fehler in den Daten, bevor sie in einer Datei landen. Sie stehen i
 
 ### Regelsatz anlegen und binden
 
-1. Klicke oben auf **Regelsätze** und dann auf **+ Neuer Regelsatz**.
+1. Klicke in der Werkzeugleiste auf das Symbol **Regelsätze** (zwei Zeilen mit Haken und Kreuz) und dann auf **+ Neuer Regelsatz**.
 2. Gib einen Namen ein und füge mit **+ Regel hinzufügen …** Regeln hinzu.
 3. Hake unter **Gebunden an** die Spalten an, für die der Regelsatz gilt.
 

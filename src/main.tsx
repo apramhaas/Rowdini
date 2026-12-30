@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { migrateStorage } from './legacy';
 import { App } from './ui/App';
-import { initLanguage } from './ui/platform';
+import { initLanguage, initTheme } from './ui/platform';
 import './ui/style.css';
 
 for (const area of ['localStorage', 'sessionStorage'] as const) {
@@ -12,4 +12,5 @@ for (const area of ['localStorage', 'sessionStorage'] as const) {
   }
 }
 initLanguage();
+initTheme();
 createRoot(document.getElementById('root')!).render(<App />);

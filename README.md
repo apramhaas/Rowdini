@@ -35,7 +35,7 @@ To run it yourself with [Node.js](https://nodejs.org) 22.12 or newer:
 without internet access. **File ▾ → About Rowdini …** shows the version, author, license and repository address.
 
 New here? Follow the [tutorial](examples/en/Tutorial.md). It comes with a small table, rules and templates. The
-[help page](docs/en/Help.md) explains the concept, the rules and the template language. **Help** in the program opens it.
+[help page](docs/en/Help.md) explains the concept, the rules and the template language. The question mark in the program opens it.
 
 ## Browsers
 

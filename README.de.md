@@ -20,7 +20,7 @@ und ohne Internet läuft. **Datei ▾ → Über Rowdini …** zeigt Version, Aut
 
 Zum Einstieg gibt es ein [Tutorial](examples/de/Tutorial.md) mit einer kleinen Tabelle, Regeln und Vorlagen.
 Die [Hilfe](docs/de/Hilfe.md) erklärt das Konzept, die Regeln und die Vorlagensprache. Im Programm öffnest du sie mit
-**Hilfe**.
+dem Fragezeichen oben rechts.
 
 Alles Weitere, auch zur Entwicklung, steht in der [englischen README](README.md).
 

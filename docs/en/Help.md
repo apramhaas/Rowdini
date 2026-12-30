@@ -43,6 +43,8 @@ flowchart LR
 
 The program runs entirely in the browser. Tables and templates never leave your computer.
 
+At the top right, the circled question mark opens this help. The moon and sun next to it switch between light and dark mode, and the browser remembers your choice. Until you switch, Rowdini follows your system.
+
 ## Creating projects and output files
 
 ### Project
@@ -138,7 +140,7 @@ Rules find errors in the data before they end up in a file. They are kept in rul
 
 ### Creating and binding a rule set
 
-1. Click **Rule sets** at the top, then **+ New rule set**.
+1. Click the **Rule sets** icon in the toolbar (two lines with a tick and a cross), then **+ New rule set**.
 2. Enter a name and add rules with **+ Add rule …**.
 3. Under **Bound to**, tick the columns the rule set applies to.
 
