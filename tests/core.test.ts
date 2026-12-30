@@ -189,14 +189,29 @@ describe('output', () => {
     expect(result.warnings).toHaveLength(1);
     expect(result.errors).toEqual([]);
   });
-  it('numbers files without a variable and rejects bad names', () => {
+  it('numbers files without a variable and rejects duplicate names', () => {
     const names = (fileName: string) => {
       const result = generate(project(['gw', 'ip', 'port'], rows.slice(0, 3), serial({ fileName })));
       return [result.files.map((f) => f.fileName), result.errors.length];
     };
     expect(names('Output.txt')).toEqual([['Output1.txt', 'Output2.txt'], 0]);
     expect(names('%port%.txt')).toEqual([['1.txt', '1.txt'], 1]);
-    expect(names('a/%gw%.txt')).toEqual([['a/gw1.txt', 'a/gw2.txt'], 2]);
+  });
+  it('replaces characters that are not allowed in file names', () => {
+    const run = (fileName: string, ...values: string[]) =>
+      generate(project(['mac'], values.map((value) => [value]), file({ fileName, groupBy: 'mac', blocks: [
+        { id: 'b', type: 'repeated', name: 'B', text: '%mac%' },
+      ] })));
+    const result = run('Unit-%mac%.txt', '00:1A:2B:00:00:01', '00:1A:2B:00:00:02');
+    expect(result.files.map((f) => [f.fileName, f.text])).toEqual([
+      ['Unit-00_1A_2B_00_00_01.txt', '00:1A:2B:00:00:01\n'], ['Unit-00_1A_2B_00_00_02.txt', '00:1A:2B:00:00:02\n'],
+    ]);
+    expect([result.errors, result.warnings]).toEqual([[], []]);
+    expect(run('%mac%', 'a\\/:*?"<>|\tb', 'c.', '..').files.map((f) => f.fileName)).toEqual(['a__________b', 'c_', '._']);
+    // Different values must not silently end up in the same file.
+    expect(run('%mac%.txt', 'a:b', 'a/b').errors).toEqual([
+      'Der Dateiname „a_b.txt“ kommt mehrfach vor, nachdem ungültige Zeichen durch „_“ ersetzt wurden.',
+    ]);
   });
   it('warns when a value differs within a file', () => {
     const changed = [rows[0], ['gw1', '10.0.0.9', '2']];
