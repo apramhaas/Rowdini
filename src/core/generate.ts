@@ -55,7 +55,11 @@ export interface Generated {
   warnings: string[];
 }
 
-const INVALID_FILE_NAME = /[\\/:*?"<>|\u0000-\u001f]|^\.*$|[. ]$/;
+/** Windows also forbids a dot or space at the end. */
+const INVALID_IN_FILE_NAME = /[\\/:*?"<>|\u0000-\u001f]|[. ]$/g;
+
+/** Replaces every character that is not allowed in a file name. */
+export const safeFileName = (name: string) => name.replace(INVALID_IN_FILE_NAME, '_');
 
 /** Column names a template uses. */
 function usedNames(text: string, names: string[], marker: string): string[] {
@@ -80,7 +84,10 @@ export function generate(project: Project): Generated {
   const all = rows.map((row, index) => ({ values: rowValues(columns, row), number: index + 1 }));
   type Line = (typeof all)[number];
 
-  const write = (file: OutputFile, fileName: string, lines: Line[]) => {
+  /** Files whose name had to be changed. */
+  const replaced = new Set<GeneratedFile>();
+  const write = (file: OutputFile, wanted: string, lines: Line[]) => {
+    const fileName = safeFileName(wanted);
     const parts: string[] = [];
     const add = (text: string, values: Values, name: string, number: number) => {
       try {
@@ -99,7 +106,9 @@ export function generate(project: Project): Generated {
     const { bytes, missing } = encode(file.lineEnding === 'crlf' ? text.replaceAll('\n', '\r\n') : text, file.encoding);
     if (missing.length)
       result.warnings.push(`${fileName}: ${tr('Diese Zeichen fehlen in der Kodierung und werden zu „?“: {chars}', { chars: missing.slice(0, 20).join(' ') })}`);
-    result.files.push({ fileName, text, bytes });
+    const generated = { fileName, text, bytes };
+    if (fileName !== wanted) replaced.add(generated);
+    result.files.push(generated);
   };
 
   for (const file of project.outputs) {
@@ -150,13 +159,20 @@ export function generate(project: Project): Generated {
     }
   }
 
-  const seen = new Set<string>();
-  for (const { fileName } of result.files) {
-    if (INVALID_FILE_NAME.test(fileName)) result.errors.push(tr('Der Dateiname „{name}“ ist nicht erlaubt.', { name: fileName }));
+  const seen = new Map<string, GeneratedFile>();
+  for (const generated of result.files) {
+    const { fileName } = generated;
+    if (!fileName) result.errors.push(tr('Der Dateiname „{name}“ ist nicht erlaubt.', { name: fileName }));
     // Windows and macOS treat names that differ only in case as the same file.
     const key = fileName.toLowerCase();
-    if (seen.has(key)) result.errors.push(tr('Der Dateiname „{name}“ kommt mehrfach vor.', { name: fileName }));
-    seen.add(key);
+    const same = seen.get(key);
+    if (same)
+      result.errors.push(
+        replaced.has(same) || replaced.has(generated)
+          ? tr('Der Dateiname „{name}“ kommt mehrfach vor, nachdem ungültige Zeichen durch „_“ ersetzt wurden.', { name: fileName })
+          : tr('Der Dateiname „{name}“ kommt mehrfach vor.', { name: fileName }),
+      );
+    else seen.set(key, generated);
   }
   return result;
 }

@@ -1,7 +1,8 @@
 import { execSync } from 'node:child_process';
 import react from '@vitejs/plugin-react';
-import { defineConfig, type Plugin } from 'vite';
+import type { Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { defineConfig } from 'vitest/config';
 import packageJson from './package.json' with { type: 'json' };
 import { APP_NAME, THIRD_PARTY_ID } from './src/app.ts';
 
@@ -48,4 +49,6 @@ export default defineConfig({
     __APP_COMMIT__: JSON.stringify(commit()),
   },
   build: { target: 'es2022', license: { fileName: LICENSES } },
+  // The tests in `tests/browser` have their own configuration.
+  test: { include: ['tests/*.test.ts'] },
 });
