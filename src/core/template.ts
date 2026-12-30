@@ -1,4 +1,6 @@
 import { tr } from '../i18n';
+import { ConditionError, conditionProblem, parseCondition, type Condition } from './condition';
+
 export type Values = Record<string, string>;
 
 export interface Problem {
@@ -82,7 +84,6 @@ export function substitute(text: string, values: Values, marker = '%'): string {
   );
 }
 
-const CONDITION = /^(.*?)\s*(==|!=|>=|<=|>|<)\s*(.*)$/;
 const NUMBER = /^[+-]?\d+(\.\d+)?$/;
 
 /** Compares integers of any length exactly, everything else as floating point. */
@@ -95,15 +96,17 @@ function compareNumbers(a: string, b: string): number {
   return Number(a) - Number(b);
 }
 
-export class ConditionError extends Error {}
+export const evaluate = (condition: string, values: Values, marker = '%'): boolean => isMet(parseCondition(condition), values, marker);
 
-export function evaluate(condition: string, values: Values, marker = '%'): boolean {
-  const match = CONDITION.exec(condition.trim());
-  if (!match) throw new ConditionError(tr('Die Bedingung braucht zwei Werte und einen Vergleich.'));
-  const operand = (raw: string) => substitute(raw.trim().replace(/^"(.*)"$/, '$1'), values, marker);
-  const left = operand(match[1]);
-  const right = operand(match[3]);
-  const operator = match[2];
+/** From left to right, and only as far as needed, like nested /IF blocks. */
+function isMet(condition: Condition, values: Values, marker: string): boolean {
+  if (condition.type !== 'comparison') {
+    const met = (part: Condition) => isMet(part, values, marker);
+    return condition.type === 'AND' ? condition.parts.every(met) : condition.parts.some(met);
+  }
+  const { operator } = condition;
+  const left = substitute(condition.left, values, marker);
+  const right = substitute(condition.right, values, marker);
   if (operator === '==') return left === right;
   if (operator === '!=') return left !== right;
   if (left === '' || right === '') return false;
@@ -158,8 +161,8 @@ export function analyse(
     const condition = IF_LINE.exec(code);
     if (condition) {
       spans.push({ from, to: trimmedEnd, kind: 'control' });
-      if (!CONDITION.test((condition[1] ?? '').trim()))
-        problem(from, trimmedEnd, tr('Die Bedingung braucht zwei Werte und einen Vergleich.'));
+      const wrong = conditionProblem(condition[1] ?? '');
+      if (wrong) problem(from, trimmedEnd, wrong);
       open.push({ from, to: trimmedEnd, hasElse: false });
     } else if (ELSE_LINE.test(code)) {
       spans.push({ from, to: trimmedEnd, kind: 'control' });

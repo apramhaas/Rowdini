@@ -1,7 +1,8 @@
 import { tr } from '../i18n';
+import { ConditionError } from './condition';
 import { encode } from './encoding';
 import { rowValues, type OutputFile, type Project } from './model';
-import { analyse, ConditionError, render, substitute, type Problem, type Values } from './template';
+import { analyse, render, substitute, type Problem, type Values } from './template';
 
 export interface TemplateProblem extends Problem {
   fileId: string;

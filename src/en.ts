@@ -321,6 +321,11 @@ export const EN: Record<string, string> = {
 
   // Templates
   'Die Bedingung braucht zwei Werte und einen Vergleich.': 'The condition needs two values and a comparison.',
+  'Bei AND und OR muss auf beiden Seiten ein vollständiger Vergleich stehen.': 'AND and OR need a complete comparison on both sides.',
+  'Verbinde Vergleiche mit AND oder OR, in Großbuchstaben.': 'Join comparisons with AND or OR, in capital letters.',
+  'Setze Klammern, wenn du AND und OR zusammen verwendest.': 'Use parentheses when you combine AND and OR.',
+  'Eine Klammer wird nicht geschlossen.': 'A parenthesis is not closed.',
+  'Eine schließende Klammer ist zu viel.': 'There is one closing parenthesis too many.',
   '„{value}“ ist keine Zahl.': '“{value}” is not a number.',
   'Zu diesem /IF gibt es schon ein /ELSE.': 'This /IF already has an /ELSE.',
   'Die Spalte „{name}“ gibt es nicht.': 'The column “{name}” does not exist.',

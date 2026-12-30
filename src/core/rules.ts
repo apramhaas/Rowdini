@@ -1,6 +1,7 @@
 import { tr } from '../i18n';
+import { ConditionError, conditionProblem } from './condition';
 import { rowValues, type Column, type Row, type Rule, type RuleSet, type Severity } from './model';
-import { ConditionError, evaluate } from './template';
+import { evaluate } from './template';
 
 type Check = (value: string) => boolean;
 
@@ -188,7 +189,8 @@ export function validate(columns: Column[], ruleSets: RuleSet[], rows: Row[], ma
       : [];
     return rules.flatMap((rule) => {
       const type = RULE_TYPES[rule.type];
-      const check = type ? type.compile(rule, columnValues) : tr('Diesen Regeltyp gibt es nicht.');
+      const wrongCondition = rule.when?.trim() ? conditionProblem(rule.when) : null;
+      const check = wrongCondition ?? (type ? type.compile(rule, columnValues) : tr('Diesen Regeltyp gibt es nicht.'));
       if (typeof check === 'string') {
         ruleErrors.set(rule.id, check);
         return [];
