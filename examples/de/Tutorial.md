@@ -6,10 +6,12 @@ Namen und Adressen sind erfunden. Die Befehle folgen der Schreibweise von Cisco 
 
 | Datei | Inhalt |
 | --- | --- |
-| `Tabelle.csv` | Tabelle mit absichtlichen Fehlern |
-| `Regeln.rowdini-rules.json` | Sechs Regelsätze |
-| `Bausteine.rowdini-snippets.json` | Vier Vorlagen |
-| `Fertig.rowdini.json` | Das fertige Projekt zum Vergleichen |
+| [`Tabelle.csv`](Tabelle.csv) | Tabelle mit absichtlichen Fehlern |
+| [`Regeln.rowdini-rules.json`](Regeln.rowdini-rules.json) | Sechs Regelsätze |
+| [`Bausteine.rowdini-snippets.json`](Bausteine.rowdini-snippets.json) | Vier Vorlagen |
+| [`Fertig.rowdini.json`](Fertig.rowdini.json) | Das fertige Projekt zum Vergleichen |
+
+Ein Klick auf eine Datei öffnet sie auf GitHub. Dort lädt das Symbol **Download raw file** sie herunter.
 
 Wenn du nur schauen willst, öffne `Fertig.rowdini.json` über **Datei ▾ → Projekt öffnen …**.
 
