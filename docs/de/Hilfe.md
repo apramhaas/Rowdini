@@ -389,7 +389,7 @@ Fehlt etwas, oder stimmt etwas nicht? Schreib ein [Issue auf GitHub](https://git
 
 ## Weitere Ideen
 
-Die Switches sind nur ein Beispiel. Rowdini passt überall dort, wo aus einer Liste viele gleich aufgebaute Texte werden sollen. Zwei Anregungen:
+Die Switches sind nur ein Beispiel. Rowdini passt überall dort, wo aus einer Liste viele gleich aufgebaute Texte werden sollen. Drei Anregungen:
 
 **DHCP und DNS aus einer Geräteliste.** Du führst eine Tabelle mit Hostname, MAC- und IP-Adresse. Daraus entstehen in einem Durchgang die Reservierungen für den DHCP-Server und die passenden DNS-Einträge. Tippfehler in Adressen und doppelt vergebene IPs fallen auf, bevor sie im Netz Ärger machen.
 
@@ -401,6 +401,17 @@ host %Hostname% { hardware ethernet %MAC%; fixed-address %IP%; }
 
 ```text
 New-ADUser -Name "%Vorname% %Nachname%" -SamAccountName "%Kuerzel%" -Department "%Abteilung%"
+```
+
+**Teilnehmer einer Telefonanlage.** Eine Tabelle mit Rufnummer, Name, Telefon und Berechtigungsklasse (COS) genügt, um alle Teilnehmer in einem Durchgang anzulegen. Jeder bekommt sein Telefon und seine Berechtigungen zugewiesen. In eine Pickup-Gruppe kommt nur, wer in der Tabelle eine eingetragen hat. Die Befehle sind hier Pseudocode, du ersetzt sie durch die deiner Anlage.
+
+```text
+ADD USER number="%Rufnummer%" name="%Name%"
+ASSIGN PHONE number="%Rufnummer%" mac="%MAC%"
+ASSIGN COS number="%Rufnummer%" cos="%COS%"
+/IF %PickupGruppe% != ""
+ADD PICKUP number="%Rufnummer%" group="%PickupGruppe%"
+/FI
 ```
 
 Und welche Liste pflegst du, aus der du immer wieder von Hand Befehle, Konfigurationen oder Texte baust?

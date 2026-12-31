@@ -389,7 +389,7 @@ Is something missing or wrong? Open an [issue on GitHub](https://github.com/apra
 
 ## More ideas
 
-The switches are only one example. Rowdini fits wherever a list has to become many texts of the same structure. Two suggestions:
+The switches are only one example. Rowdini fits wherever a list has to become many texts of the same structure. Three suggestions:
 
 **DHCP and DNS from a device list.** You keep a table with host name, MAC and IP address. In one go it becomes the reservations for the DHCP server and the matching DNS records. Typing errors in addresses and IPs assigned twice show up before they cause trouble in the network.
 
@@ -401,6 +401,17 @@ host %Hostname% { hardware ethernet %MAC%; fixed-address %IP%; }
 
 ```text
 New-ADUser -Name "%FirstName% %LastName%" -SamAccountName "%Login%" -Department "%Department%"
+```
+
+**Subscribers of a phone system.** A table with number, name, phone and class of service (COS) is enough to create all subscribers in one go. Each of them is assigned a phone and permissions. Only those with a pickup group in the table are added to one. The commands here are pseudocode, replace them with those of your system.
+
+```text
+ADD USER number="%Number%" name="%Name%"
+ASSIGN PHONE number="%Number%" mac="%MAC%"
+ASSIGN COS number="%Number%" cos="%COS%"
+/IF %PickupGroup% != ""
+ADD PICKUP number="%Number%" group="%PickupGroup%"
+/FI
 ```
 
 And which list do you keep that you turn into commands, configurations or texts by hand, again and again?
