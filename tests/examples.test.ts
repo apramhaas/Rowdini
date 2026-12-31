@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { decode, detectEncoding } from '../src/core/encoding';
 import { generate } from '../src/core/generate';
@@ -48,4 +48,12 @@ test.each(SETS)('the tutorial files in examples/$folder match the tutorial', (se
   expect(result.files.map((file) => file.fileName)).toEqual(set.files);
   expect(result.files[0].text).toMatchSnapshot();
   expect(result.files[1].text).toMatchSnapshot();
+});
+
+test.each(SETS)('the tutorial in examples/$folder offers each of its files as a download', ({ folder }) => {
+  const links = [...readFileSync(`examples/${folder}/Tutorial.md`, 'utf8').matchAll(/\[`([^`]+)`\]\(([^)]+)\)/g)];
+  const files = readdirSync(`examples/${folder}`).filter((name) => name !== 'Tutorial.md');
+  expect(links.map(([, name]) => name).sort()).toEqual(files.sort());
+  for (const [, name, url] of links)
+    expect(url).toBe(`https://apramhaas.github.io/Rowdini/examples/download.html?${folder}/${name}`);
 });

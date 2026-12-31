@@ -69,7 +69,7 @@ pull request that brings the change, with `npm version <patch|minor|major> --no-
 | `src/en.ts` | English texts. The German texts are in the code as `tr('…')`; a test reports missing translations |
 | `docs` | Help page in English and German, linked in the program. Tests check its examples and labels |
 | `tests/browser` | Tests in real browsers with Selenium. `browser.ts` has the steps, such as clicking a cell |
-| `examples` | Tutorial files in English and German, checked by tests |
+| `examples` | Tutorial files in English and German, checked by tests. The build publishes them, and `download.html` makes the browser save them |
 
 A new rule type is one entry in `RULE_TYPES` (`src/core/rules.ts`). If it has settings of its own, add their fields in
 `src/ui/RuleList.tsx`.
