@@ -62,10 +62,15 @@ What remains is a space after “Room 201”. Click **Remove spaces at the edges
 
 The first file is a list for the people who plug in the cables on site.
 
+An output file consists of blocks, which are pieces of a template. You do not have to write them yourself here: the tutorial comes with four finished templates as snippets. You need two of them now and the other two in step 5.
+
 1. Click `Output.txt` on the left, change the file name to `Connections.txt` and click **Apply**.
-2. Choose **File ▾ → Snippets …**, click **Import …** and choose `Snippets.rowdini-snippets.json`.
-3. Insert “Header” and then “Connection”.
-4. Delete the empty block “Repeated” from its menu **⋯**.
+2. Click **⋯** next to `Connections.txt` on the left and choose **Insert snippet …**. The **Snippets** window opens.
+3. Click **Import …** in the window and choose `Snippets.rowdini-snippets.json`. The list now shows the four snippets.
+4. Click **Insert** next to “Header” and then next to “Connection”. Both appear on the left as blocks of `Connections.txt`.
+5. Above them is still the empty block “Repeated”. Rowdini creates it in every new file so that you can start writing a template of your own. You do not need it here: click **⋯** next to it and choose **Delete**.
+
+You can close the **Snippets** window. The snippets stay saved.
 
 Click “Connection” on the left. The preview shows the result for the selected table row.
 
@@ -80,10 +85,11 @@ Click “Connection” on the left. The preview shows the result for the selecte
 
 Now for the configurations. Every switch gets a file of its own that contains only its ports.
 
-1. Click **+ Output file** and then the name of the new file.
+1. Click **+ Output file** on the left. `Output2.txt` appears above it. Click this name.
 2. Enter `%Switch%.cfg` as the file name and choose “One file per value in ‘Switch’” under **Split**. Click **Apply**.
-3. Click the empty block “Repeated” of the new file. The **Snippets** window now inserts there.
-4. Insert “Switch header” and “Port” and delete the empty block “Repeated”.
+3. Click **⋯** next to `%Switch%.cfg` on the left and choose **Insert snippet …**. The **Snippets** window opens again. It still contains the four snippets from step 4, and its title names `%Switch%.cfg` as the target.
+4. Click **Insert** next to “Switch header” and then next to “Port”.
+5. This file has an empty block “Repeated”, too. Delete it as in step 4.
 
 “Switch header” is a series field. It appears once in every file and fills in the host name and the management IP. “Port” is repeated for every row of the switch and writes different commands for access and trunk ports.
 

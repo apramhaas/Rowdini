@@ -62,10 +62,15 @@ In den Zeilen 10 bis 12 fehlt der Port. Das geht ohne Tippen: Wähle in Zeile 9 
 
 Die erste Datei ist eine Liste für alle, die vor Ort die Kabel stecken.
 
+Eine Ausgabedatei besteht aus Blöcken, also Stücken einer Vorlage. Du musst sie hier nicht selbst schreiben: Vier fertige Vorlagen liegen dem Tutorial als Bausteine bei. Zwei davon brauchst du jetzt, die anderen zwei in Schritt 5.
+
 1. Klicke links auf `Ausgabe.txt`, ändere den Dateinamen in `Anschlussliste.txt` und klicke auf **Übernehmen**.
-2. Wähle **Datei ▾ → Bausteine …**, klicke auf **Importieren …** und wähle `Bausteine.rowdini-snippets.json`.
-3. Füge „Kopf“ und danach „Anschluss“ ein.
-4. Lösche den leeren Block „Wiederholt“ über sein Menü **⋯**.
+2. Klicke links neben `Anschlussliste.txt` auf **⋯** und wähle **Baustein einfügen …**. Das Fenster **Bausteine** öffnet sich.
+3. Klicke im Fenster auf **Importieren …** und wähle `Bausteine.rowdini-snippets.json`. Jetzt stehen die vier Bausteine in der Liste.
+4. Klicke bei „Kopf“ auf **Einfügen** und danach bei „Anschluss“. Beide erscheinen links als Blöcke unter `Anschlussliste.txt`.
+5. Darüber steht noch der leere Block „Wiederholt“. Rowdini legt ihn in jeder neuen Datei an, damit du sofort eine eigene Vorlage schreiben kannst. Hier brauchst du ihn nicht: Klicke daneben auf **⋯** und wähle **Löschen**.
+
+Das Fenster **Bausteine** kannst du schließen. Die Bausteine bleiben gespeichert.
 
 Klicke links auf „Anschluss“. Die Vorschau zeigt das Ergebnis für die gewählte Tabellenzeile.
 
@@ -80,10 +85,11 @@ Klicke links auf „Anschluss“. Die Vorschau zeigt das Ergebnis für die gewä
 
 Jetzt kommen die Konfigurationen. Jeder Switch bekommt eine eigene Datei, die nur seine Ports enthält.
 
-1. Klicke auf **+ Ausgabedatei** und danach auf den Namen der neuen Datei.
+1. Klicke links auf **+ Ausgabedatei**. Darüber erscheint `Ausgabe2.txt`. Klicke auf diesen Namen.
 2. Trage als Dateinamen `%Switch%.cfg` ein und wähle unter **Aufteilen** „Eine Datei je Wert in ‚Switch‘“. Klicke auf **Übernehmen**.
-3. Klicke auf den leeren Block „Wiederholt“ der neuen Datei. Das Fenster **Bausteine** fügt jetzt dort ein.
-4. Füge „Switch-Kopf“ und „Port“ ein und lösche den leeren Block „Wiederholt“.
+3. Klicke links neben `%Switch%.cfg` auf **⋯** und wähle **Baustein einfügen …**. Das Fenster **Bausteine** öffnet sich wieder. Es enthält noch die vier Bausteine aus Schritt 4, und sein Titel nennt `%Switch%.cfg` als Ziel.
+4. Klicke bei „Switch-Kopf“ auf **Einfügen** und danach bei „Port“.
+5. Auch diese Datei hat einen leeren Block „Wiederholt“. Lösche ihn wie in Schritt 4.
 
 „Switch-Kopf“ ist ein Serienfeld. Es steht einmal in jeder Datei und trägt Hostname und Management-IP ein. „Port“ wiederholt sich für jede Zeile des Switches und schreibt für Access- und Trunk-Ports unterschiedliche Befehle.
 
