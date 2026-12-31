@@ -3,22 +3,22 @@
   "version": 2,
   "ruleSets": [
     {
-      "name": "Phone number",
+      "name": "Host name",
       "rules": [
-        {
-          "type": "required",
-          "severity": "error"
-        },
         {
           "type": "format",
           "severity": "error",
-          "format": "e164",
-          "plus": "forbidden",
-          "message": "Enter the number without plus and spaces, for example 492214710100"
-        },
+          "format": "hostname"
+        }
+      ]
+    },
+    {
+      "name": "IPv4 address",
+      "rules": [
         {
-          "type": "unique",
-          "severity": "error"
+          "type": "format",
+          "severity": "error",
+          "format": "ipv4"
         }
       ]
     },
@@ -32,43 +32,49 @@
       ]
     },
     {
-      "name": "Short name",
+      "name": "Port mode",
+      "rules": [
+        {
+          "type": "values",
+          "severity": "error",
+          "values": [
+            "Access",
+            "Trunk"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "VLAN",
+      "rules": [
+        {
+          "type": "required",
+          "severity": "error",
+          "message": "An access port needs a VLAN",
+          "when": "%Mode% == \"Access\""
+        },
+        {
+          "type": "range",
+          "severity": "error",
+          "min": 1,
+          "max": 4094,
+          "message": "Enter a VLAN number from 1 to 4094"
+        }
+      ]
+    },
+    {
+      "name": "Description",
       "rules": [
         {
           "type": "forbidden",
           "severity": "warning",
-          "chars": "\";"
+          "chars": "?",
+          "umlauts": true
         },
         {
           "type": "length",
           "severity": "warning",
-          "max": 20
-        }
-      ]
-    },
-    {
-      "name": "Device type",
-      "rules": [
-        {
-          "type": "values",
-          "severity": "warning",
-          "values": [
-            "Deskphone",
-            "Softphone",
-            "Fax"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Digits only",
-      "rules": [
-        {
-          "type": "characters",
-          "severity": "error",
-          "allow": [
-            "digits"
-          ]
+          "max": 40
         }
       ]
     }

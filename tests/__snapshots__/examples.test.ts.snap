@@ -1,101 +1,123 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`the tutorial files in examples/de match the tutorial 1`] = `
-"# Teilnehmer anlegen
-ADD USER number="492214710100" name="Anna Albrecht"
-	extension="100"
-ADD MEMBER number="492214710100" group=1
-ADD USER number="492214710101" name="Bernd Brandt"
-	extension="101"
-# Bernd Brandt ist in keiner Gruppe
-ADD USER number="492214710102" name="Carla Conrad"
-	extension="102"
-ADD MEMBER number="492214710102" group=2
-ADD USER number="492214710103" name="Deniz Demir"
-	extension="103"
-ADD MEMBER number="492214710103" group=1
-ADD USER number="492214710104" name="Emma Ebert"
-	extension="104"
-# Emma Ebert ist in keiner Gruppe
-ADD USER number="492214710105" name="Florian Fischer"
-	extension="105"
-ADD MEMBER number="492214710105" group=2
-ADD USER number="492214710106" name="Greta Graf"
-	extension="106"
-ADD MEMBER number="492214710106" group=1
-ADD USER number="492214710107" name="Hakan Weber"
-	extension="107"
-# Hakan Weber ist in keiner Gruppe
-ADD USER number="492214710108" name="Ines Ihle"
-	extension="108"
-ADD MEMBER number="492214710108" group=2
-ADD USER number="492214710109" name="Jonas Kaiser"
-	extension="109"
-ADD MEMBER number="492214710109" group=1
-ADD USER number="492214710110" name="Klara Lorenz"
-	extension="110"
-# Klara Lorenz ist in keiner Gruppe
-ADD USER number="492214710111" name="Lukas Moser"
-	extension="111"
-ADD MEMBER number="492214710111" group=2
+"# Anschlussliste für den neuen Standort
+sw-eg, Port 1: Empfang
+    VLAN 10
+sw-eg, Port 2: Drucker Foyer
+    VLAN 20
+sw-eg, Port 3: WLAN Foyer
+    VLAN 30
+sw-eg, Port 4: Uplink Core
+    Trunk, alle VLANs
+sw-og1, Port 1: Raum 101
+    VLAN 10
+sw-og1, Port 2: Raum 102
+    VLAN 10
+sw-og1, Port 3: Drucker Flur
+    VLAN 20
+sw-og1, Port 4: Uplink Core
+    Trunk, alle VLANs
+sw-og2, Port 1: Raum 201
+    VLAN 10
+sw-og2, Port 2: Raum 202
+    VLAN 10
+sw-og2, Port 3: WLAN Flur
+    VLAN 30
+sw-og2, Port 4: Uplink Core
+    Trunk, alle VLANs
 "
 `;
 
 exports[`the tutorial files in examples/de match the tutorial 2`] = `
-"# Telefone am Standort Nord
-ADD PHONE number="492214710100" type="Tischtelefon"
-ADD PHONE number="492214710103" type="Tischtelefon"
-ADD PHONE number="492214710106" type="Softphone"
-ADD PHONE number="492214710109" type="Tischtelefon"
+"hostname sw-eg
+!
+vlan 99
+ name Management
+!
+interface Vlan99
+ ip address 192.0.2.11 255.255.255.0
+ no shutdown
+!
+interface Gi1/0/1
+ description Empfang
+ switchport mode access
+ switchport access vlan 10
+!
+interface Gi1/0/2
+ description Drucker Foyer
+ switchport mode access
+ switchport access vlan 20
+!
+interface Gi1/0/3
+ description WLAN Foyer
+ switchport mode access
+ switchport access vlan 30
+!
+interface Gi1/0/4
+ description Uplink Core
+ switchport mode trunk
+!
 "
 `;
 
 exports[`the tutorial files in examples/en match the tutorial 1`] = `
-"# Create subscribers
-ADD USER number="492214710100" name="Anna Albrecht"
-	extension="100"
-ADD MEMBER number="492214710100" group=1
-ADD USER number="492214710101" name="Bernd Brandt"
-	extension="101"
-# Bernd Brandt is not in any group
-ADD USER number="492214710102" name="Carla Conrad"
-	extension="102"
-ADD MEMBER number="492214710102" group=2
-ADD USER number="492214710103" name="Deniz Demir"
-	extension="103"
-ADD MEMBER number="492214710103" group=1
-ADD USER number="492214710104" name="Emma Ebert"
-	extension="104"
-# Emma Ebert is not in any group
-ADD USER number="492214710105" name="Florian Fischer"
-	extension="105"
-ADD MEMBER number="492214710105" group=2
-ADD USER number="492214710106" name="Greta Graf"
-	extension="106"
-ADD MEMBER number="492214710106" group=1
-ADD USER number="492214710107" name="Hakan Weber"
-	extension="107"
-# Hakan Weber is not in any group
-ADD USER number="492214710108" name="Ines Ihle"
-	extension="108"
-ADD MEMBER number="492214710108" group=2
-ADD USER number="492214710109" name="Jonas Kaiser"
-	extension="109"
-ADD MEMBER number="492214710109" group=1
-ADD USER number="492214710110" name="Klara Lorenz"
-	extension="110"
-# Klara Lorenz is not in any group
-ADD USER number="492214710111" name="Lukas Moser"
-	extension="111"
-ADD MEMBER number="492214710111" group=2
+"# Connections at the new site
+sw-ground, Port 1: Reception
+    VLAN 10
+sw-ground, Port 2: Printer lobby
+    VLAN 20
+sw-ground, Port 3: Wi-Fi lobby
+    VLAN 30
+sw-ground, Port 4: Uplink core
+    Trunk, all VLANs
+sw-floor1, Port 1: Room 101
+    VLAN 10
+sw-floor1, Port 2: Room 102
+    VLAN 10
+sw-floor1, Port 3: Printer hallway
+    VLAN 20
+sw-floor1, Port 4: Uplink core
+    Trunk, all VLANs
+sw-floor2, Port 1: Room 201
+    VLAN 10
+sw-floor2, Port 2: Room 202
+    VLAN 10
+sw-floor2, Port 3: Wi-Fi hallway
+    VLAN 30
+sw-floor2, Port 4: Uplink core
+    Trunk, all VLANs
 "
 `;
 
 exports[`the tutorial files in examples/en match the tutorial 2`] = `
-"# Phones at site North
-ADD PHONE number="492214710100" type="Deskphone"
-ADD PHONE number="492214710103" type="Deskphone"
-ADD PHONE number="492214710106" type="Softphone"
-ADD PHONE number="492214710109" type="Deskphone"
+"hostname sw-ground
+!
+vlan 99
+ name Management
+!
+interface Vlan99
+ ip address 192.0.2.11 255.255.255.0
+ no shutdown
+!
+interface Gi1/0/1
+ description Reception
+ switchport mode access
+ switchport access vlan 10
+!
+interface Gi1/0/2
+ description Printer lobby
+ switchport mode access
+ switchport access vlan 20
+!
+interface Gi1/0/3
+ description Wi-Fi lobby
+ switchport mode access
+ switchport access vlan 30
+!
+interface Gi1/0/4
+ description Uplink core
+ switchport mode trunk
+!
 "
 `;

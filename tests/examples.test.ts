@@ -9,9 +9,9 @@ import { detectSeparator, importTable } from '../src/core/table';
 
 const SETS = [
   { folder: 'de', table: 'Tabelle', rules: 'Regeln', snippets: 'Bausteine', done: 'Fertig',
-    files: ['Teilnehmer.txt', 'Telefone-Nord.txt', 'Telefone-Sued.txt', 'Telefone-West.txt'] },
+    files: ['Anschlussliste.txt', 'sw-eg.cfg', 'sw-og1.cfg', 'sw-og2.cfg'] },
   { folder: 'en', table: 'Table', rules: 'Rules', snippets: 'Snippets', done: 'Finished',
-    files: ['Subscribers.txt', 'Phones-North.txt', 'Phones-South.txt', 'Phones-West.txt'] },
+    files: ['Connections.txt', 'sw-ground.cfg', 'sw-floor1.cfg', 'sw-floor2.cfg'] },
 ];
 
 test.each(SETS)('the tutorial files in examples/$folder match the tutorial', (set) => {
@@ -34,7 +34,7 @@ test.each(SETS)('the tutorial files in examples/$folder match the tutorial', (se
   const rows = table.rows.map((cells, i) => ({ id: String(i), cells: Object.fromEntries(columns.map((c, x) => [c.id, cells[x]])) }));
   // The tutorial counts these problems.
   const { errors, warnings } = validate(columns, ruleSets, rows, '%');
-  expect([errors, warnings]).toEqual([4, 3]);
+  expect([errors, warnings]).toEqual([7, 2]);
 
   const project = parseProject(read(`${set.done}.rowdini.json`));
   expect(project.columns.map((c) => c.ruleSets.map((id) => project.ruleSets.find((s) => s.id === id)!.name).sort()))

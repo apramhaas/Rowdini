@@ -3,22 +3,22 @@
   "version": 2,
   "ruleSets": [
     {
-      "name": "Rufnummer",
+      "name": "Hostname",
       "rules": [
-        {
-          "type": "required",
-          "severity": "error"
-        },
         {
           "type": "format",
           "severity": "error",
-          "format": "e164",
-          "plus": "forbidden",
-          "message": "Bitte ohne Plus und ohne Leerzeichen eingeben, zum Beispiel 492214710100"
-        },
+          "format": "hostname"
+        }
+      ]
+    },
+    {
+      "name": "IPv4-Adresse",
+      "rules": [
         {
-          "type": "unique",
-          "severity": "error"
+          "type": "format",
+          "severity": "error",
+          "format": "ipv4"
         }
       ]
     },
@@ -32,43 +32,49 @@
       ]
     },
     {
-      "name": "Kurzer Name",
+      "name": "Portmodus",
+      "rules": [
+        {
+          "type": "values",
+          "severity": "error",
+          "values": [
+            "Access",
+            "Trunk"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "VLAN",
+      "rules": [
+        {
+          "type": "required",
+          "severity": "error",
+          "message": "Ein Access-Port braucht ein VLAN",
+          "when": "%Modus% == \"Access\""
+        },
+        {
+          "type": "range",
+          "severity": "error",
+          "min": 1,
+          "max": 4094,
+          "message": "Bitte eine VLAN-Nummer von 1 bis 4094 eingeben"
+        }
+      ]
+    },
+    {
+      "name": "Beschreibung",
       "rules": [
         {
           "type": "forbidden",
           "severity": "warning",
-          "chars": "\";"
+          "chars": "?",
+          "umlauts": true
         },
         {
           "type": "length",
           "severity": "warning",
-          "max": 20
-        }
-      ]
-    },
-    {
-      "name": "Geräteart",
-      "rules": [
-        {
-          "type": "values",
-          "severity": "warning",
-          "values": [
-            "Tischtelefon",
-            "Softphone",
-            "Fax"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Nur Ziffern",
-      "rules": [
-        {
-          "type": "characters",
-          "severity": "error",
-          "allow": [
-            "digits"
-          ]
+          "max": 40
         }
       ]
     }
