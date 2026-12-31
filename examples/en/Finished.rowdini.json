@@ -1,26 +1,26 @@
 {
   "format": "rowdini-project",
   "version": 2,
-  "name": "Create subscribers",
+  "name": "Switches at the new site",
   "marker": "%",
   "ruleSets": [
     {
-      "name": "Phone number",
+      "name": "Host name",
       "rules": [
-        {
-          "type": "required",
-          "severity": "error"
-        },
         {
           "type": "format",
           "severity": "error",
-          "format": "e164",
-          "plus": "forbidden",
-          "message": "Enter the number without plus and spaces, for example 492214710100"
-        },
+          "format": "hostname"
+        }
+      ]
+    },
+    {
+      "name": "IPv4 address",
+      "rules": [
         {
-          "type": "unique",
-          "severity": "error"
+          "type": "format",
+          "severity": "error",
+          "format": "ipv4"
         }
       ]
     },
@@ -34,43 +34,49 @@
       ]
     },
     {
-      "name": "Short name",
+      "name": "Port mode",
+      "rules": [
+        {
+          "type": "values",
+          "severity": "error",
+          "values": [
+            "Access",
+            "Trunk"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "VLAN",
+      "rules": [
+        {
+          "type": "required",
+          "severity": "error",
+          "message": "An access port needs a VLAN",
+          "when": "%Mode% == \"Access\""
+        },
+        {
+          "type": "range",
+          "severity": "error",
+          "min": 1,
+          "max": 4094,
+          "message": "Enter a VLAN number from 1 to 4094"
+        }
+      ]
+    },
+    {
+      "name": "Description",
       "rules": [
         {
           "type": "forbidden",
           "severity": "warning",
-          "chars": "\";"
+          "chars": "?",
+          "umlauts": true
         },
         {
           "type": "length",
           "severity": "warning",
-          "max": 20
-        }
-      ]
-    },
-    {
-      "name": "Device type",
-      "rules": [
-        {
-          "type": "values",
-          "severity": "warning",
-          "values": [
-            "Deskphone",
-            "Softphone",
-            "Fax"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Digits only",
-      "rules": [
-        {
-          "type": "characters",
-          "severity": "error",
-          "allow": [
-            "digits"
-          ]
+          "max": 40
         }
       ]
     }
@@ -78,175 +84,180 @@
   "table": {
     "columns": [
       {
-        "name": "Number",
-        "ruleSets": [
-          "Phone number"
-        ]
-      },
-      {
-        "name": "FirstName",
-        "ruleSets": []
-      },
-      {
-        "name": "LastName",
+        "name": "Switch",
         "ruleSets": [
           "Required",
-          "Short name"
+          "Host name"
         ]
       },
       {
-        "name": "Device",
+        "name": "MgmtIP",
         "ruleSets": [
-          "Device type"
+          "Required",
+          "IPv4 address"
         ]
       },
       {
-        "name": "Site",
+        "name": "Port",
         "ruleSets": [
           "Required"
         ]
       },
       {
-        "name": "Group",
+        "name": "Mode",
         "ruleSets": [
-          "Digits only"
+          "Required",
+          "Port mode"
+        ]
+      },
+      {
+        "name": "VLAN",
+        "ruleSets": [
+          "VLAN"
+        ]
+      },
+      {
+        "name": "Description",
+        "ruleSets": [
+          "Required",
+          "Description"
         ]
       }
     ],
     "rows": [
       [
-        "492214710100",
-        "Anna",
-        "Albrecht",
-        "Deskphone",
-        "North",
-        "1"
+        "sw-ground",
+        "192.0.2.11",
+        "Gi1/0/1",
+        "Access",
+        "10",
+        "Reception"
       ],
       [
-        "492214710101",
-        "Bernd",
-        "Brandt",
-        "Softphone",
-        "South",
-        ""
+        "sw-ground",
+        "192.0.2.11",
+        "Gi1/0/2",
+        "Access",
+        "20",
+        "Printer lobby"
       ],
       [
-        "492214710102",
-        "Carla",
-        "Conrad",
-        "Deskphone",
-        "West",
-        "2"
+        "sw-ground",
+        "192.0.2.11",
+        "Gi1/0/3",
+        "Access",
+        "30",
+        "Wi-Fi lobby"
       ],
       [
-        "492214710103",
-        "Deniz",
-        "Demir",
-        "Deskphone",
-        "North",
-        "1"
+        "sw-ground",
+        "192.0.2.11",
+        "Gi1/0/4",
+        "Trunk",
+        "",
+        "Uplink core"
       ],
       [
-        "492214710104",
-        "Emma",
-        "Ebert",
-        "Fax",
-        "South",
-        ""
+        "sw-floor1",
+        "192.0.2.12",
+        "Gi1/0/1",
+        "Access",
+        "10",
+        "Room 101"
       ],
       [
-        "492214710105",
-        "Florian",
-        "Fischer",
-        "Deskphone",
-        "West",
-        "2"
+        "sw-floor1",
+        "192.0.2.12",
+        "Gi1/0/2",
+        "Access",
+        "10",
+        "Room 102"
       ],
       [
-        "492214710106",
-        "Greta",
-        "Graf",
-        "Softphone",
-        "North",
-        "1"
+        "sw-floor1",
+        "192.0.2.12",
+        "Gi1/0/3",
+        "Access",
+        "20",
+        "Printer hallway"
       ],
       [
-        "492214710107",
-        "Hakan",
-        "Weber",
-        "Deskphone",
-        "South",
-        ""
+        "sw-floor1",
+        "192.0.2.12",
+        "Gi1/0/4",
+        "Trunk",
+        "",
+        "Uplink core"
       ],
       [
-        "492214710108",
-        "Ines",
-        "Ihle",
-        "Deskphone",
-        "West",
-        "2"
+        "sw-floor2",
+        "192.0.2.13",
+        "Gi1/0/1",
+        "Access",
+        "10",
+        "Room 201"
       ],
       [
-        "492214710109",
-        "Jonas",
-        "Kaiser",
-        "Deskphone",
-        "North",
-        "1"
+        "sw-floor2",
+        "192.0.2.13",
+        "Gi1/0/2",
+        "Access",
+        "10",
+        "Room 202"
       ],
       [
-        "492214710110",
-        "Klara",
-        "Lorenz",
-        "Softphone",
-        "South",
-        ""
+        "sw-floor2",
+        "192.0.2.13",
+        "Gi1/0/3",
+        "Access",
+        "30",
+        "Wi-Fi hallway"
       ],
       [
-        "492214710111",
-        "Lukas",
-        "Moser",
-        "Deskphone",
-        "West",
-        "2"
+        "sw-floor2",
+        "192.0.2.13",
+        "Gi1/0/4",
+        "Trunk",
+        "",
+        "Uplink core"
       ]
     ]
   },
   "outputs": [
     {
       "type": "file",
-      "fileName": "Subscribers.txt",
+      "fileName": "Connections.txt",
       "encoding": "utf-8",
       "lineEnding": "lf",
       "blocks": [
         {
           "type": "simple",
           "name": "Header",
-          "text": "# Create subscribers"
+          "text": "# Connections at the new site"
         },
         {
           "type": "repeated",
-          "name": "Subscriber",
-          "text": "// One entry per table row\nADD USER number=\"%Number%\" name=\"%FirstName% %LastName%\"\n\textension=\"%Number[$-2,$]%\" // the last three digits\n/IF %Group% > 0\nADD MEMBER number=\"%Number%\" group=%Group%\n/ELSE\n# %FirstName% %LastName% is not in any group\n/FI"
+          "name": "Connection",
+          "text": "// One entry per table row\n%Switch%, Port %Port[6,$]%: %Description% // only the port number\n/IF %Mode% == \"Access\"\n    VLAN %VLAN%\n/ELSE\n    Trunk, all VLANs\n/FI"
         }
       ]
     },
     {
       "type": "serial",
-      "fileName": "Phones-%Site%.txt",
-      "groupBy": "Site",
+      "fileName": "%Switch%.cfg",
+      "groupBy": "Switch",
       "encoding": "utf-8",
       "lineEnding": "lf",
       "blocks": [
         {
           "type": "serial",
-          "name": "Site header",
-          "text": "# Phones at site %Site%"
+          "name": "Switch header",
+          "text": "hostname %Switch%\n!\nvlan 99\n name Management\n!\ninterface Vlan99\n ip address %MgmtIP% 255.255.255.0\n no shutdown\n!"
         },
         {
           "type": "repeated",
-          "name": "Phone",
-          "text": "/IF %Device% == \"Fax\"\n# %Number% needs no phone\n/ELSE\nADD PHONE number=\"%Number%\" type=\"%Device%\"\n/FI"
+          "name": "Port",
+          "text": "// One section per port\ninterface %Port%\n description %Description%\n/IF %Mode% == \"Access\"\n switchport mode access\n switchport access vlan %VLAN%\n/ELSE\n switchport mode trunk\n/FI\n!"
         }
       ]
     }

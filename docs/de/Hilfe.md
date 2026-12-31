@@ -15,10 +15,13 @@ Diese Seite erklärt, wie Rowdini aufgebaut ist und wie die Teile zusammenspiele
 - [Import und Export](#import-und-export)
 - [Ohne Internet verwenden](#ohne-internet-verwenden)
 - [Tastenkürzel](#tastenkürzel)
+- [Weitere Ideen](#weitere-ideen)
 
 ## Das Konzept
 
 Rowdini füllt Textvorlagen mit den Daten einer Tabelle, ähnlich wie ein Serienbrief. Heraus kommen Skripte, Konfigurationsdateien oder Listen. Bevor etwas geschrieben wird, prüfen Regeln die Daten.
+
+Ein Beispiel begleitet dich durch diese Hilfe: Ein neuer Standort bekommt mehrere Netzwerk-Switches. In der Tabelle steht je Port eine Zeile mit Switch, Management-IP, Port, Modus, VLAN und Beschreibung. Rowdini macht daraus für jeden Switch eine Konfigurationsdatei. Die Befehle folgen der Schreibweise von Cisco IOS. Du musst sie nicht kennen, denn Rowdini schreibt jeden beliebigen Text.
 
 ```mermaid
 flowchart LR
@@ -58,18 +61,18 @@ Ein leeres Projekt ist beim Start schon da. Seine Tabelle hat eine Spalte und ke
 
 1. Klicke links unten auf **+ Ausgabedatei**.
 2. Klicke auf den Namen der neuen Datei. Es öffnen sich die Eigenschaften.
-3. Trage den Dateinamen mit Endung ein, zum Beispiel `Teilnehmer.txt`, und klicke auf **Übernehmen**.
+3. Trage den Dateinamen mit Endung ein, zum Beispiel `Anschlussliste.txt`, und klicke auf **Übernehmen**.
 
 | Eigenschaft | Bedeutung |
 | --- | --- |
-| **Dateiname** | Name der erzeugten Datei. Bei einer aufgeteilten Datei darf er Variablen enthalten. Zeichen, die in Dateinamen nicht erlaubt sind, ersetzt Rowdini durch `_`: Aus `00:1A:2B` wird `00_1A_2B`. |
+| **Dateiname** | Name der erzeugten Datei. Bei einer aufgeteilten Datei darf er Variablen enthalten. Zeichen, die in Dateinamen nicht erlaubt sind, ersetzt Rowdini durch `_`: Aus `Gi1/0/1` wird `Gi1_0_1`. |
 | **Aufteilen** | Eine einzige Datei oder eine Datei je Wert einer Spalte |
 | **Kodierung** | UTF-8, UTF-8 mit BOM, UTF-16 LE oder Windows-1252 (ANSI) |
 | **Zeilenende** | LF für Linux, CRLF für Windows |
 
 ### Eine Datei je Wert
 
-Mit **Aufteilen** entsteht aus einer Vorlage eine ganze Serie. Wählst du die Spalte „Standort“ und den Dateinamen `Telefone-%Standort%.txt`, erhältst du `Telefone-Nord.txt`, `Telefone-Sued.txt` und so weiter. Jede Datei enthält nur die Zeilen ihres Standorts. Ohne Variable im Dateinamen werden die Dateien durchnummeriert. Zeilen ohne Wert in dieser Spalte kommen in keine Datei, Rowdini warnt dich davor.
+Mit **Aufteilen** entsteht aus einer Vorlage eine ganze Serie. Wählst du die Spalte „Switch“ und den Dateinamen `%Switch%.cfg`, erhältst du `sw-eg.cfg`, `sw-og1.cfg` und so weiter. Jede Datei enthält nur die Ports ihres Switches. Ohne Variable im Dateinamen werden die Dateien durchnummeriert. Zeilen ohne Wert in dieser Spalte kommen in keine Datei, Rowdini warnt dich davor.
 
 ### Blöcke
 
@@ -78,8 +81,8 @@ Mit **Aufteilen** entsteht aus einer Vorlage eine ganze Serie. Wählst du die Sp
 | Art | Wird geschrieben | Typischer Zweck |
 | --- | --- | --- |
 | Einfach | einmal je Datei, genau so wie eingegeben | Kopf- und Fußzeilen |
-| Wiederholt | einmal für jede Tabellenzeile | die eigentlichen Befehle |
-| Serienfeld | einmal je Datei einer Serie, mit den Werten der ersten Zeile dieser Datei | Überschrift mit dem Standort |
+| Wiederholt | einmal für jede Tabellenzeile | die Befehle für jeden Port |
+| Serienfeld | einmal je Datei einer Serie, mit den Werten der ersten Zeile dieser Datei | Hostname und Management-IP des Switches |
 
 In einem einfachen Block werden Variablen, Bedingungen und Kommentare **nicht** ausgewertet. Ein Serienfeld gibt es nur in aufgeteilten Dateien.
 
@@ -125,16 +128,16 @@ Ziehe das kleine Quadrat an der Ecke der ausgewählten Zelle nach unten. Die Zah
 | Ausgewählt | Ergibt |
 | --- | --- |
 | `Port01` | `Port02`, `Port03`, `Port04` |
-| `492214710199` | `492214710200`, `492214710201` |
+| `Gi1/0/9` | `Gi1/0/10`, `Gi1/0/11` |
 | `10.0.0.254` | `10.0.0.255`, `10.0.1.0` |
 | `10` und `20` | `30`, `40`, `50` |
-| `Nord` | `Nord`, `Nord` |
+| `Access` | `Access`, `Access` |
 
 Hältst du beim Ziehen **Strg** gedrückt, wird nur kopiert. Es geht auch nach oben und zur Seite.
 
 ## Regeln
 
-Regeln finden Fehler in den Daten, bevor sie in einer Datei landen. Sie stehen in Regelsätzen. Ein Regelsatz enthält keine Spaltennamen und passt deshalb zu jeder Tabelle. Du kannst ihn an mehrere Spalten binden, und eine Spalte kann mehrere Regelsätze haben.
+Regeln finden Fehler in den Daten, bevor sie in einer Datei landen. Sie stehen in Regelsätzen. Ein Regelsatz gehört zu keiner bestimmten Tabelle, du kannst ihn überall wiederverwenden. Du kannst ihn an mehrere Spalten binden, und eine Spalte kann mehrere Regelsätze haben.
 
 ![Fenster Regelsätze mit einem geöffneten Regelsatz](regeln.png)
 
@@ -160,7 +163,7 @@ Eine Änderung an einem Regelsatz gilt für alle Spalten, an die er gebunden ist
 | **Erlaubte Werte** | Nur Werte aus deiner Liste |
 | **Eindeutig** | Jeder Wert darf in der Spalte nur einmal vorkommen. |
 | **Format** | IPv4-Adresse, MAC-Adresse, Hostname oder E.164-Rufnummer |
-| **Muster** | Der ganze Wert muss zu einem regulären Ausdruck passen, zum Beispiel `Port\d{2}`. |
+| **Muster** | Der ganze Wert muss zu einem regulären Ausdruck passen, zum Beispiel `Gi1/0/\d{1,2}`. |
 
 Leere Zellen beanstandet nur **Pflichtfeld**. Leerzeichen am Anfang oder Ende einer Zelle meldet Rowdini immer, auch ohne Regel.
 
@@ -173,8 +176,10 @@ Jede Regel ist zuerst eine **Warnung**. Sie weist dich hin, hindert dich aber ni
 Unter **Hinweistext und Bedingung** ersetzt du die Meldung durch einen eigenen Text. Mit **Nur prüfen, wenn** gilt die Regel nur für passende Zeilen. Die Schreibweise ist dieselbe wie bei [/IF](#entscheidungen-mit-if), nur ohne das `/IF`:
 
 ```text
-%Geraet% == "Tischtelefon"
+%Modus% == "Access"
 ```
+
+Mit dieser Bedingung ist das VLAN zum Beispiel nur bei Access-Ports ein Pflichtfeld. Eine Bedingung nennt eine Spalte. Der Regelsatz passt dann nur zu Tabellen, in denen es sie gibt.
 
 ### Probleme beheben
 
@@ -192,8 +197,8 @@ Klicke links auf einen Block, um seine Vorlage zu bearbeiten. Variablen, Bedingu
 
 | Schreibweise | Bedeutung |
 | --- | --- |
-| `%Vorname%` | Wert der Spalte „Vorname“. Groß- und Kleinschreibung zählt. |
-| `%Rufnummer[0,1]%` | Teil des Werts, siehe unten |
+| `%Port%` | Wert der Spalte „Port“. Groß- und Kleinschreibung zählt. |
+| `%Port[0,1]%` | Teil des Werts, siehe unten |
 | `%%` | Ein Prozentzeichen |
 | `// Text` | Kommentar, erscheint nicht in der Ausgabe. Er beginnt am Zeilenanfang oder nach einem Leerzeichen, `http://` ist also kein Kommentar. |
 | `\//` | Zwei Schrägstriche, die in der Ausgabe stehen sollen |
@@ -201,35 +206,37 @@ Klicke links auf einen Block, um seine Vorlage zu bearbeiten. Variablen, Bedingu
 
 ### Teil eines Werts
 
-In eckigen Klammern stehen die erste und die letzte Stelle. Beide gehören dazu. Gezählt wird ab 0, `$` ist die letzte Stelle. Beispiele für die Rufnummer `492214710100`:
+In eckigen Klammern stehen die erste und die letzte Stelle. Beide gehören dazu. Gezählt wird ab 0, `$` ist die letzte Stelle. Beispiele für den Port `Gi1/0/24`:
 
 | Schreibweise | Ergebnis | Bedeutung |
 | --- | --- | --- |
-| `%Rufnummer[0,1]%` | `49` | die ersten zwei Zeichen |
-| `%Rufnummer[2,4]%` | `221` | das dritte bis fünfte Zeichen |
-| `%Rufnummer[2,$]%` | `2214710100` | alles ab dem dritten Zeichen |
-| `%Rufnummer[$-2,$]%` | `100` | die letzten drei Zeichen |
+| `%Port[0,1]%` | `Gi` | die ersten zwei Zeichen |
+| `%Port[2,4]%` | `1/0` | das dritte bis fünfte Zeichen |
+| `%Port[6,$]%` | `24` | alles ab dem siebten Zeichen, hier die Portnummer |
+| `%Port[$-3,$]%` | `0/24` | die letzten vier Zeichen |
 
 ## Entscheidungen mit /IF
 
 Mit `/IF` schreibst du Text nur dann, wenn eine Bedingung zutrifft. `/ELSE` leitet den anderen Fall ein und darf fehlen. `/FI` beendet die Entscheidung. Jeder der drei Befehle steht in einer eigenen Zeile, die selbst nicht in der Ausgabe erscheint.
 
-<!-- example: Rufnummer=492214710100 Gruppe=1 -->
+<!-- example: Port=Gi1/0/1 Modus=Access VLAN=10 -->
 
 ```text
-ADD USER number="%Rufnummer%"
-/IF %Gruppe% > 0
-ADD MEMBER number="%Rufnummer%" group=%Gruppe%
+interface %Port%
+/IF %Modus% == "Access"
+ switchport mode access
+ switchport access vlan %VLAN%
 /ELSE
-# %Rufnummer% ist in keiner Gruppe
+ switchport mode trunk
 /FI
 ```
 
-Für eine Zeile mit der Rufnummer 492214710100 und der Gruppe 1 ergibt das:
+Für den Access-Port Gi1/0/1 im VLAN 10 ergibt das:
 
 ```text
-ADD USER number="492214710100"
-ADD MEMBER number="492214710100" group=1
+interface Gi1/0/1
+ switchport mode access
+ switchport access vlan 10
 ```
 
 ### Vergleiche
@@ -241,10 +248,10 @@ ADD MEMBER number="492214710100" group=1
 | `>` `<` | die linke Zahl größer oder kleiner ist |
 | `>=` `<=` | die linke Zahl größer oder gleich, kleiner oder gleich ist |
 
-- Eine leere Zelle prüfst du mit `%Gruppe% == ""`, eine gefüllte mit `%Gruppe% != ""`.
-- `==` und `!=` vergleichen Text. `01` und `1` sind also verschieden.
-- Größer und kleiner brauchen Zahlen, Dezimalzahlen mit Punkt. Steht dort Text, sperrt das die Ausgabe und Rowdini nennt die Zeile. Ist eine Seite leer, trifft der Vergleich nicht zu.
-- Auch Teilwerte sind erlaubt: `/IF %Rufnummer[0,1]% == "49"`.
+- Eine leere Zelle prüfst du mit `%VLAN% == ""`, eine gefüllte mit `%VLAN% != ""`.
+- `==` und `!=` vergleichen Text. `010` und `10` sind also verschieden.
+- Größer und kleiner brauchen Zahlen, zum Beispiel `%VLAN% >= 100`, Dezimalzahlen mit Punkt. Steht dort Text, sperrt das die Ausgabe und Rowdini nennt die Zeile. Ist eine Seite leer, trifft der Vergleich nicht zu.
+- Auch Teilwerte sind erlaubt: `/IF %Port[0,1]% == "Te"`.
 
 ### Mehrere Fälle
 
@@ -252,30 +259,33 @@ Für mehr als zwei Fälle setzt du eine weitere Entscheidung in den `/ELSE`-Zwei
 
 ```mermaid
 flowchart TD
-  A{Gerät ist Fax?} -- ja --> B[Kein Telefon nötig]
-  A -- nein --> C{Gerät ist Softphone?}
-  C -- ja --> D[Lizenz zuweisen]
-  C -- nein --> E[Telefon anlegen]
+  A{Port ist frei?} -- ja --> B[Abschalten]
+  A -- nein --> C{Port ist Trunk?}
+  C -- ja --> D[Alle VLANs durchlassen]
+  C -- nein --> E[Ein VLAN zuweisen]
 ```
 
-<!-- example: Rufnummer=492214710101 Geraet=Softphone -->
+<!-- example: Port=Gi1/0/4 Modus=Trunk VLAN= -->
 
 ```text
-/IF %Geraet% == "Fax"
-# %Rufnummer% braucht kein Telefon
+interface %Port%
+/IF %Modus% == "Frei"
+ shutdown
 /ELSE
-    /IF %Geraet% == "Softphone"
-ADD LICENSE number="%Rufnummer%"
+    /IF %Modus% == "Trunk"
+ switchport mode trunk
     /ELSE
-ADD PHONE number="%Rufnummer%" type="%Geraet%"
+ switchport mode access
+ switchport access vlan %VLAN%
     /FI
 /FI
 ```
 
-Für die Rufnummer 492214710101 mit einem Softphone ergibt das:
+Für den Trunk-Port Gi1/0/4 ergibt das:
 
 ```text
-ADD LICENSE number="492214710101"
+interface Gi1/0/4
+ switchport mode trunk
 ```
 
 Die Befehle darfst du zur besseren Übersicht einrücken. Einrückungen im Text dagegen erscheinen in der Ausgabe.
@@ -284,20 +294,24 @@ Die Befehle darfst du zur besseren Übersicht einrücken. Einrückungen im Text 
 
 Mehrere Vergleiche verbindest du mit `AND` (und) oder `OR` (oder), in Großbuchstaben:
 
-<!-- example: Rufnummer=492214710100 Standort=Nord Gruppe=1 -->
+<!-- example: Port=Gi1/0/2 Modus=Access VLAN=20 -->
 
 ```text
-/IF (%Standort% == "Nord" OR %Standort% == "Süd") AND %Gruppe% > 0
-ADD MANAGER number="%Rufnummer%"
+interface %Port%
+/IF (%VLAN% == "10" OR %VLAN% == "20") AND %Modus% == "Access"
+ spanning-tree portfast
 /FI
 ```
 
+Für den Access-Port Gi1/0/2 im VLAN 20 ergibt das:
+
 ```text
-ADD MANAGER number="492214710100"
+interface Gi1/0/2
+ spanning-tree portfast
 ```
 
 - Verwendest du `AND` und `OR` zusammen, sind Klammern Pflicht. Fehlen sie, unterstreicht der Editor die Zeile.
-- Jeder Vergleich steht vollständig da: `%Geraet% == "Fax" OR %Geraet% == "Softphone"`, nicht `%Geraet% == "Fax" OR "Softphone"`.
+- Jeder Vergleich steht vollständig da: `%VLAN% == "10" OR %VLAN% == "20"`, nicht `%VLAN% == "10" OR "20"`.
 - Enthält ein Text selbst das Wort `AND` oder `OR`, setze ihn in Anführungszeichen.
 - Rowdini prüft von links nach rechts und hört auf, sobald das Ergebnis feststeht.
 
@@ -372,3 +386,32 @@ Nur diese Hilfe braucht eine Internetverbindung. **Datei ▾ → Über Rowdini �
 Auf dem Mac nimmst du die Befehlstaste statt Strg.
 
 Fehlt etwas, oder stimmt etwas nicht? Schreib ein [Issue auf GitHub](https://github.com/apramhaas/Rowdini/issues).
+
+## Weitere Ideen
+
+Die Switches sind nur ein Beispiel. Rowdini passt überall dort, wo aus einer Liste viele gleich aufgebaute Texte werden sollen. Drei Anregungen:
+
+**DHCP und DNS aus einer Geräteliste.** Du führst eine Tabelle mit Hostname, MAC- und IP-Adresse. Daraus entstehen in einem Durchgang die Reservierungen für den DHCP-Server und die passenden DNS-Einträge. Tippfehler in Adressen und doppelt vergebene IPs fallen auf, bevor sie im Netz Ärger machen.
+
+```text
+host %Hostname% { hardware ethernet %MAC%; fixed-address %IP%; }
+```
+
+**Benutzerkonten per PowerShell.** Die Personalabteilung schickt eine Liste neuer Kolleginnen und Kollegen. Rowdini macht daraus ein Skript, das alle Konten anlegt und je nach Abteilung die richtigen Gruppen zuweist, auf Wunsch als eigene Datei je Standort.
+
+```text
+New-ADUser -Name "%Vorname% %Nachname%" -SamAccountName "%Kuerzel%" -Department "%Abteilung%"
+```
+
+**Teilnehmer einer Telefonanlage.** Eine Tabelle mit Rufnummer, Name, Telefon und Berechtigungsklasse (COS) genügt, um alle Teilnehmer in einem Durchgang anzulegen. Jeder bekommt sein Telefon und seine Berechtigungen zugewiesen. In eine Pickup-Gruppe kommt nur, wer in der Tabelle eine eingetragen hat. Die Befehle sind hier Pseudocode, du ersetzt sie durch die deiner Anlage.
+
+```text
+ADD USER number="%Rufnummer%" name="%Name%"
+ASSIGN PHONE number="%Rufnummer%" mac="%MAC%"
+ASSIGN COS number="%Rufnummer%" cos="%COS%"
+/IF %PickupGruppe% != ""
+ADD PICKUP number="%Rufnummer%" group="%PickupGruppe%"
+/FI
+```
+
+Und welche Liste pflegst du, aus der du immer wieder von Hand Befehle, Konfigurationen oder Texte baust?

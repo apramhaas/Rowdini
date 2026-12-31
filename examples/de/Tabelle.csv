@@ -1,13 +1,13 @@
-﻿Rufnummer;Vorname;Nachname;Geraet;Standort;Gruppe
-492214710100;Anna;Albrecht;Tischtelefon;Nord;1
-492214710101;Bernd;Brandt;Softphone;Sued;
-+49 221 4710102;Carla;Conrad;Tischtelefon;West;2
-492214710103;Deniz;Demir;Tischtelefon;Nord;1
-492214710104;Emma;Ebert;Fax;Sued;
-492214710104;Florian;Fischer;Tischtelefon;West;2
-492214710106;Greta;Graf;Softphone;Nord;1
-492214710107;Hakan;"Weber; Vertrieb";Tischtelefon;Sued;
-492214710108;"Ines ";Ihle;Tischtelefon;West;2
-492214710109;Jonas;Kaiser;Tischtelefon;Nord;zwei
-492214710110;Klara;Lorenz;Softphone;Sued;
-492214710111;Lukas;Moser;Tisch;West;2
+﻿Switch;MgmtIP;Port;Modus;VLAN;Beschreibung
+sw-eg;192.0.2.11;Gi1/0/1;Access;10;Empfang
+sw-eg;192.0.2.11;Gi1/0/2;Access;20;Drucker Foyer
+sw_eg;192.0.2.11;Gi1/0/3;Access;30;WLAN Foyer
+sw-eg;192.0.2.11;Gi1/0/4;Trunk;;Uplink Core
+sw-og1;192.0.2.12;Gi1/0/1;Access;10;Raum 101
+sw-og1;192.0.2;Gi1/0/2;Access;10;Raum 102
+sw-og1;192.0.2.12;Gi1/0/3;Access;;Drucker Flur
+sw-og1;192.0.2.12;Gi1/0/4;Trnk;;Uplink Core
+sw-og2;192.0.2.13;Gi1/0/1;Access;10;"Raum 201 "
+sw-og2;192.0.2.13;;Access;10;Raum 202?
+sw-og2;192.0.2.13;;Access;30;WLAN Flur
+sw-og2;192.0.2.13;;Trunk;;Uplink Core

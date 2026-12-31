@@ -5,22 +5,22 @@
     {
       "name": "Header",
       "type": "simple",
-      "text": "# Create subscribers"
+      "text": "# Connections at the new site"
     },
     {
-      "name": "Subscriber",
+      "name": "Connection",
       "type": "repeated",
-      "text": "// One entry per table row\nADD USER number=\"%Number%\" name=\"%FirstName% %LastName%\"\n\textension=\"%Number[$-2,$]%\" // the last three digits\n/IF %Group% > 0\nADD MEMBER number=\"%Number%\" group=%Group%\n/ELSE\n# %FirstName% %LastName% is not in any group\n/FI"
+      "text": "// One entry per table row\n%Switch%, Port %Port[6,$]%: %Description% // only the port number\n/IF %Mode% == \"Access\"\n    VLAN %VLAN%\n/ELSE\n    Trunk, all VLANs\n/FI"
     },
     {
-      "name": "Site header",
+      "name": "Switch header",
       "type": "serial",
-      "text": "# Phones at site %Site%"
+      "text": "hostname %Switch%\n!\nvlan 99\n name Management\n!\ninterface Vlan99\n ip address %MgmtIP% 255.255.255.0\n no shutdown\n!"
     },
     {
-      "name": "Phone",
+      "name": "Port",
       "type": "repeated",
-      "text": "/IF %Device% == \"Fax\"\n# %Number% needs no phone\n/ELSE\nADD PHONE number=\"%Number%\" type=\"%Device%\"\n/FI"
+      "text": "// One section per port\ninterface %Port%\n description %Description%\n/IF %Mode% == \"Access\"\n switchport mode access\n switchport access vlan %VLAN%\n/ELSE\n switchport mode trunk\n/FI\n!"
     }
   ]
 }

@@ -5,22 +5,22 @@
     {
       "name": "Kopf",
       "type": "simple",
-      "text": "# Teilnehmer anlegen"
+      "text": "# Anschlussliste für den neuen Standort"
     },
     {
-      "name": "Teilnehmer",
+      "name": "Anschluss",
       "type": "repeated",
-      "text": "// Ein Eintrag pro Tabellenzeile\nADD USER number=\"%Rufnummer%\" name=\"%Vorname% %Nachname%\"\n\textension=\"%Rufnummer[$-2,$]%\" // die letzten drei Ziffern\n/IF %Gruppe% > 0\nADD MEMBER number=\"%Rufnummer%\" group=%Gruppe%\n/ELSE\n# %Vorname% %Nachname% ist in keiner Gruppe\n/FI"
+      "text": "// Ein Eintrag pro Tabellenzeile\n%Switch%, Port %Port[6,$]%: %Beschreibung% // nur die Portnummer\n/IF %Modus% == \"Access\"\n    VLAN %VLAN%\n/ELSE\n    Trunk, alle VLANs\n/FI"
     },
     {
-      "name": "Standort-Kopf",
+      "name": "Switch-Kopf",
       "type": "serial",
-      "text": "# Telefone am Standort %Standort%"
+      "text": "hostname %Switch%\n!\nvlan 99\n name Management\n!\ninterface Vlan99\n ip address %MgmtIP% 255.255.255.0\n no shutdown\n!"
     },
     {
-      "name": "Telefon",
+      "name": "Port",
       "type": "repeated",
-      "text": "/IF %Geraet% == \"Fax\"\n# %Rufnummer% braucht kein Telefon\n/ELSE\nADD PHONE number=\"%Rufnummer%\" type=\"%Geraet%\"\n/FI"
+      "text": "// Ein Abschnitt pro Port\ninterface %Port%\n description %Beschreibung%\n/IF %Modus% == \"Access\"\n switchport mode access\n switchport access vlan %VLAN%\n/ELSE\n switchport mode trunk\n/FI\n!"
     }
   ]
 }
