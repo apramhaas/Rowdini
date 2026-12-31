@@ -64,10 +64,10 @@ function Settings({ rule, set }: { rule: Rule; set: (patch: Partial<Rule>) => vo
           <label className="field">
             {tr('Format')}
             <select id={`${rule.id}-format`} value={rule.format} onChange={(e) => set({ format: e.target.value as Rule['format'] })}>
-              <option value="e164">{tr('E.164-Rufnummer')}</option>
               <option value="ipv4">{tr('IPv4-Adresse')}</option>
-              <option value="hostname">{tr('Hostname')}</option>
               <option value="mac">{tr('MAC-Adresse')}</option>
+              <option value="hostname">{tr('Hostname')}</option>
+              <option value="e164">{tr('E.164-Rufnummer')}</option>
             </select>
           </label>
           {rule.format === 'e164' && (

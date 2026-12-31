@@ -1,26 +1,26 @@
 {
   "format": "rowdini-project",
   "version": 2,
-  "name": "Teilnehmer anlegen",
+  "name": "Switches am neuen Standort",
   "marker": "%",
   "ruleSets": [
     {
-      "name": "Rufnummer",
+      "name": "Hostname",
       "rules": [
-        {
-          "type": "required",
-          "severity": "error"
-        },
         {
           "type": "format",
           "severity": "error",
-          "format": "e164",
-          "plus": "forbidden",
-          "message": "Bitte ohne Plus und ohne Leerzeichen eingeben, zum Beispiel 492214710100"
-        },
+          "format": "hostname"
+        }
+      ]
+    },
+    {
+      "name": "IPv4-Adresse",
+      "rules": [
         {
-          "type": "unique",
-          "severity": "error"
+          "type": "format",
+          "severity": "error",
+          "format": "ipv4"
         }
       ]
     },
@@ -34,43 +34,49 @@
       ]
     },
     {
-      "name": "Kurzer Name",
+      "name": "Portmodus",
+      "rules": [
+        {
+          "type": "values",
+          "severity": "error",
+          "values": [
+            "Access",
+            "Trunk"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "VLAN",
+      "rules": [
+        {
+          "type": "required",
+          "severity": "error",
+          "message": "Ein Access-Port braucht ein VLAN",
+          "when": "%Modus% == \"Access\""
+        },
+        {
+          "type": "range",
+          "severity": "error",
+          "min": 1,
+          "max": 4094,
+          "message": "Bitte eine VLAN-Nummer von 1 bis 4094 eingeben"
+        }
+      ]
+    },
+    {
+      "name": "Beschreibung",
       "rules": [
         {
           "type": "forbidden",
           "severity": "warning",
-          "chars": "\";"
+          "chars": "?",
+          "umlauts": true
         },
         {
           "type": "length",
           "severity": "warning",
-          "max": 20
-        }
-      ]
-    },
-    {
-      "name": "Geräteart",
-      "rules": [
-        {
-          "type": "values",
-          "severity": "warning",
-          "values": [
-            "Tischtelefon",
-            "Softphone",
-            "Fax"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Nur Ziffern",
-      "rules": [
-        {
-          "type": "characters",
-          "severity": "error",
-          "allow": [
-            "digits"
-          ]
+          "max": 40
         }
       ]
     }
@@ -78,175 +84,180 @@
   "table": {
     "columns": [
       {
-        "name": "Rufnummer",
-        "ruleSets": [
-          "Rufnummer"
-        ]
-      },
-      {
-        "name": "Vorname",
-        "ruleSets": []
-      },
-      {
-        "name": "Nachname",
+        "name": "Switch",
         "ruleSets": [
           "Pflichtfeld",
-          "Kurzer Name"
+          "Hostname"
         ]
       },
       {
-        "name": "Geraet",
+        "name": "MgmtIP",
         "ruleSets": [
-          "Geräteart"
+          "Pflichtfeld",
+          "IPv4-Adresse"
         ]
       },
       {
-        "name": "Standort",
+        "name": "Port",
         "ruleSets": [
           "Pflichtfeld"
         ]
       },
       {
-        "name": "Gruppe",
+        "name": "Modus",
         "ruleSets": [
-          "Nur Ziffern"
+          "Pflichtfeld",
+          "Portmodus"
+        ]
+      },
+      {
+        "name": "VLAN",
+        "ruleSets": [
+          "VLAN"
+        ]
+      },
+      {
+        "name": "Beschreibung",
+        "ruleSets": [
+          "Pflichtfeld",
+          "Beschreibung"
         ]
       }
     ],
     "rows": [
       [
-        "492214710100",
-        "Anna",
-        "Albrecht",
-        "Tischtelefon",
-        "Nord",
-        "1"
+        "sw-eg",
+        "192.0.2.11",
+        "Gi1/0/1",
+        "Access",
+        "10",
+        "Empfang"
       ],
       [
-        "492214710101",
-        "Bernd",
-        "Brandt",
-        "Softphone",
-        "Sued",
-        ""
+        "sw-eg",
+        "192.0.2.11",
+        "Gi1/0/2",
+        "Access",
+        "20",
+        "Drucker Foyer"
       ],
       [
-        "492214710102",
-        "Carla",
-        "Conrad",
-        "Tischtelefon",
-        "West",
-        "2"
+        "sw-eg",
+        "192.0.2.11",
+        "Gi1/0/3",
+        "Access",
+        "30",
+        "WLAN Foyer"
       ],
       [
-        "492214710103",
-        "Deniz",
-        "Demir",
-        "Tischtelefon",
-        "Nord",
-        "1"
+        "sw-eg",
+        "192.0.2.11",
+        "Gi1/0/4",
+        "Trunk",
+        "",
+        "Uplink Core"
       ],
       [
-        "492214710104",
-        "Emma",
-        "Ebert",
-        "Fax",
-        "Sued",
-        ""
+        "sw-og1",
+        "192.0.2.12",
+        "Gi1/0/1",
+        "Access",
+        "10",
+        "Raum 101"
       ],
       [
-        "492214710105",
-        "Florian",
-        "Fischer",
-        "Tischtelefon",
-        "West",
-        "2"
+        "sw-og1",
+        "192.0.2.12",
+        "Gi1/0/2",
+        "Access",
+        "10",
+        "Raum 102"
       ],
       [
-        "492214710106",
-        "Greta",
-        "Graf",
-        "Softphone",
-        "Nord",
-        "1"
+        "sw-og1",
+        "192.0.2.12",
+        "Gi1/0/3",
+        "Access",
+        "20",
+        "Drucker Flur"
       ],
       [
-        "492214710107",
-        "Hakan",
-        "Weber",
-        "Tischtelefon",
-        "Sued",
-        ""
+        "sw-og1",
+        "192.0.2.12",
+        "Gi1/0/4",
+        "Trunk",
+        "",
+        "Uplink Core"
       ],
       [
-        "492214710108",
-        "Ines",
-        "Ihle",
-        "Tischtelefon",
-        "West",
-        "2"
+        "sw-og2",
+        "192.0.2.13",
+        "Gi1/0/1",
+        "Access",
+        "10",
+        "Raum 201"
       ],
       [
-        "492214710109",
-        "Jonas",
-        "Kaiser",
-        "Tischtelefon",
-        "Nord",
-        "1"
+        "sw-og2",
+        "192.0.2.13",
+        "Gi1/0/2",
+        "Access",
+        "10",
+        "Raum 202"
       ],
       [
-        "492214710110",
-        "Klara",
-        "Lorenz",
-        "Softphone",
-        "Sued",
-        ""
+        "sw-og2",
+        "192.0.2.13",
+        "Gi1/0/3",
+        "Access",
+        "30",
+        "WLAN Flur"
       ],
       [
-        "492214710111",
-        "Lukas",
-        "Moser",
-        "Tischtelefon",
-        "West",
-        "2"
+        "sw-og2",
+        "192.0.2.13",
+        "Gi1/0/4",
+        "Trunk",
+        "",
+        "Uplink Core"
       ]
     ]
   },
   "outputs": [
     {
       "type": "file",
-      "fileName": "Teilnehmer.txt",
+      "fileName": "Anschlussliste.txt",
       "encoding": "utf-8",
       "lineEnding": "lf",
       "blocks": [
         {
           "type": "simple",
           "name": "Kopf",
-          "text": "# Teilnehmer anlegen"
+          "text": "# Anschlussliste für den neuen Standort"
         },
         {
           "type": "repeated",
-          "name": "Teilnehmer",
-          "text": "// Ein Eintrag pro Tabellenzeile\nADD USER number=\"%Rufnummer%\" name=\"%Vorname% %Nachname%\"\n\textension=\"%Rufnummer[$-2,$]%\" // die letzten drei Ziffern\n/IF %Gruppe% > 0\nADD MEMBER number=\"%Rufnummer%\" group=%Gruppe%\n/ELSE\n# %Vorname% %Nachname% ist in keiner Gruppe\n/FI"
+          "name": "Anschluss",
+          "text": "// Ein Eintrag pro Tabellenzeile\n%Switch%, Port %Port[6,$]%: %Beschreibung% // nur die Portnummer\n/IF %Modus% == \"Access\"\n    VLAN %VLAN%\n/ELSE\n    Trunk, alle VLANs\n/FI"
         }
       ]
     },
     {
       "type": "serial",
-      "fileName": "Telefone-%Standort%.txt",
-      "groupBy": "Standort",
+      "fileName": "%Switch%.cfg",
+      "groupBy": "Switch",
       "encoding": "utf-8",
       "lineEnding": "lf",
       "blocks": [
         {
           "type": "serial",
-          "name": "Standort-Kopf",
-          "text": "# Telefone am Standort %Standort%"
+          "name": "Switch-Kopf",
+          "text": "hostname %Switch%\n!\nvlan 99\n name Management\n!\ninterface Vlan99\n ip address %MgmtIP% 255.255.255.0\n no shutdown\n!"
         },
         {
           "type": "repeated",
-          "name": "Telefon",
-          "text": "/IF %Geraet% == \"Fax\"\n# %Rufnummer% braucht kein Telefon\n/ELSE\nADD PHONE number=\"%Rufnummer%\" type=\"%Geraet%\"\n/FI"
+          "name": "Port",
+          "text": "// Ein Abschnitt pro Port\ninterface %Port%\n description %Beschreibung%\n/IF %Modus% == \"Access\"\n switchport mode access\n switchport access vlan %VLAN%\n/ELSE\n switchport mode trunk\n/FI\n!"
         }
       ]
     }

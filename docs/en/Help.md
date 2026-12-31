@@ -15,10 +15,13 @@ This page explains how Rowdini is built up and how its parts work together. If y
 - [Import and export](#import-and-export)
 - [Using it without internet access](#using-it-without-internet-access)
 - [Keyboard shortcuts](#keyboard-shortcuts)
+- [More ideas](#more-ideas)
 
 ## The concept
 
 Rowdini fills text templates with the data of a table, much like a mail merge. The result is scripts, configuration files or lists. Before anything is written, rules check the data.
+
+One example accompanies you through this help: a new site gets several network switches. The table has one row per port, with switch, management IP, port, mode, VLAN and description. Rowdini turns it into one configuration file per switch. The commands follow the notation of Cisco IOS. You do not need to know them, because Rowdini writes any text you like.
 
 ```mermaid
 flowchart LR
@@ -58,18 +61,18 @@ An empty project is there when you start. Its table has one column and no rows. 
 
 1. Click **+ Output file** at the bottom left.
 2. Click the name of the new file. Its properties open.
-3. Enter the file name with its extension, for example `Subscribers.txt`, and click **Apply**.
+3. Enter the file name with its extension, for example `Connections.txt`, and click **Apply**.
 
 | Property | Meaning |
 | --- | --- |
-| **File name** | Name of the generated file. If the file is split, the name may contain variables. Rowdini replaces characters that are not allowed in file names with `_`: `00:1A:2B` becomes `00_1A_2B`. |
+| **File name** | Name of the generated file. If the file is split, the name may contain variables. Rowdini replaces characters that are not allowed in file names with `_`: `Gi1/0/1` becomes `Gi1_0_1`. |
 | **Split** | A single file, or one file per value of a column |
 | **Encoding** | UTF-8, UTF-8 with BOM, UTF-16 LE or Windows-1252 (ANSI) |
 | **Line ending** | LF for Linux, CRLF for Windows |
 
 ### One file per value
 
-**Split** turns one template into a whole series. If you choose the column “Site” and the file name `Phones-%Site%.txt`, you get `Phones-North.txt`, `Phones-South.txt` and so on. Each file contains only the rows of its site. Without a variable in the file name, the files are numbered. Rows without a value in this column are not written to any file, and Rowdini warns you about them.
+**Split** turns one template into a whole series. If you choose the column “Switch” and the file name `%Switch%.cfg`, you get `sw-ground.cfg`, `sw-floor1.cfg` and so on. Each file contains only the ports of its switch. Without a variable in the file name, the files are numbered. Rows without a value in this column are not written to any file, and Rowdini warns you about them.
 
 ### Blocks
 
@@ -78,8 +81,8 @@ Add blocks from the menu **⋯** of an output file. They are written from top to
 | Type | Is written | Typical use |
 | --- | --- | --- |
 | Simple | once per file, exactly as entered | headers and footers |
-| Repeated | once for every table row | the actual commands |
-| Series field | once per file of a series, with the values of the first row of that file | a heading with the site |
+| Repeated | once for every table row | the commands for each port |
+| Series field | once per file of a series, with the values of the first row of that file | host name and management IP of the switch |
 
 In a simple block, variables, conditions and comments are **not** evaluated. A series field is only available in split files.
 
@@ -125,16 +128,16 @@ Drag the small square at the corner of the selected cell down. The number at the
 | Selected | Result |
 | --- | --- |
 | `Port01` | `Port02`, `Port03`, `Port04` |
-| `492214710199` | `492214710200`, `492214710201` |
+| `Gi1/0/9` | `Gi1/0/10`, `Gi1/0/11` |
 | `10.0.0.254` | `10.0.0.255`, `10.0.1.0` |
 | `10` and `20` | `30`, `40`, `50` |
-| `North` | `North`, `North` |
+| `Access` | `Access`, `Access` |
 
 Hold **Ctrl** while dragging to copy only. Dragging up and to the sides works, too.
 
 ## Rules
 
-Rules find errors in the data before they end up in a file. They are kept in rule sets. A rule set contains no column names, so it fits any table. You can bind it to several columns, and a column can have several rule sets.
+Rules find errors in the data before they end up in a file. They are kept in rule sets. A rule set does not belong to a particular table, so you can reuse it anywhere. You can bind it to several columns, and a column can have several rule sets.
 
 ![The Rule sets window with an opened rule set](rules.png)
 
@@ -159,8 +162,8 @@ A change to a rule set applies to all columns it is bound to.
 | **Value range** | A number between minimum and maximum |
 | **Allowed values** | Only values from your list |
 | **Unique** | Every value may occur only once in the column. |
-| **Format** | E.164 number, IPv4 address, host name or MAC address |
-| **Pattern** | The whole value must match a regular expression, for example `Port\d{2}`. |
+| **Format** | IPv4 address, MAC address, host name or E.164 number |
+| **Pattern** | The whole value must match a regular expression, for example `Gi1/0/\d{1,2}`. |
 
 Only **Required** objects to empty cells. Spaces at the start or end of a cell are always reported, even without a rule.
 
@@ -173,8 +176,10 @@ Every rule starts as a **Warning**. It points something out but does not stop yo
 Under **Message and condition** you replace the message with your own text. With **Check only if**, the rule applies only to matching rows. The notation is the same as for [/IF](#decisions-with-if), just without the `/IF`:
 
 ```text
-%Device% == "Deskphone"
+%Mode% == "Access"
 ```
+
+With this condition the VLAN, for example, is required for access ports only. A condition names a column. The rule set then only fits tables that have this column.
 
 ### Fixing problems
 
@@ -192,8 +197,8 @@ Click a block on the left to edit its template. Variables, conditions and commen
 
 | Notation | Meaning |
 | --- | --- |
-| `%FirstName%` | Value of the column “FirstName”. Upper and lower case matter. |
-| `%Number[0,1]%` | Part of the value, see below |
+| `%Port%` | Value of the column “Port”. Upper and lower case matter. |
+| `%Port[0,1]%` | Part of the value, see below |
 | `%%` | A percent sign |
 | `// Text` | Comment, does not appear in the output. It begins at the start of a line or after a space, so `http://` is not a comment. |
 | `\//` | Two slashes that should appear in the output |
@@ -201,35 +206,37 @@ Click a block on the left to edit its template. Variables, conditions and commen
 
 ### Part of a value
 
-The square brackets hold the first and the last position. Both are included. Counting starts at 0, `$` is the last position. Examples for the number `492214710100`:
+The square brackets hold the first and the last position. Both are included. Counting starts at 0, `$` is the last position. Examples for the port `Gi1/0/24`:
 
 | Notation | Result | Meaning |
 | --- | --- | --- |
-| `%Number[0,1]%` | `49` | the first two characters |
-| `%Number[2,4]%` | `221` | the third to fifth character |
-| `%Number[2,$]%` | `2214710100` | everything from the third character on |
-| `%Number[$-2,$]%` | `100` | the last three characters |
+| `%Port[0,1]%` | `Gi` | the first two characters |
+| `%Port[2,4]%` | `1/0` | the third to fifth character |
+| `%Port[6,$]%` | `24` | everything from the seventh character on, here the port number |
+| `%Port[$-3,$]%` | `0/24` | the last four characters |
 
 ## Decisions with /IF
 
 With `/IF` you write text only if a condition is met. `/ELSE` starts the other case and may be left out. `/FI` ends the decision. Each of the three commands stands on a line of its own, which does not appear in the output.
 
-<!-- example: Number=492214710100 Group=1 -->
+<!-- example: Port=Gi1/0/1 Mode=Access VLAN=10 -->
 
 ```text
-ADD USER number="%Number%"
-/IF %Group% > 0
-ADD MEMBER number="%Number%" group=%Group%
+interface %Port%
+/IF %Mode% == "Access"
+ switchport mode access
+ switchport access vlan %VLAN%
 /ELSE
-# %Number% is not in any group
+ switchport mode trunk
 /FI
 ```
 
-For a row with the number 492214710100 and the group 1, the result is:
+For the access port Gi1/0/1 in VLAN 10, the result is:
 
 ```text
-ADD USER number="492214710100"
-ADD MEMBER number="492214710100" group=1
+interface Gi1/0/1
+ switchport mode access
+ switchport access vlan 10
 ```
 
 ### Comparisons
@@ -241,10 +248,10 @@ ADD MEMBER number="492214710100" group=1
 | `>` `<` | the left number is greater or less |
 | `>=` `<=` | the left number is greater or equal, less or equal |
 
-- Check for an empty cell with `%Group% == ""`, for a filled one with `%Group% != ""`.
-- `==` and `!=` compare text, so `01` and `1` are different.
-- Greater and less need numbers, decimals with a point. Text there blocks the output, and Rowdini names the row. If one side is empty, the comparison is not met.
-- Parts of a value work too: `/IF %Number[0,1]% == "49"`.
+- Check for an empty cell with `%VLAN% == ""`, for a filled one with `%VLAN% != ""`.
+- `==` and `!=` compare text, so `010` and `10` are different.
+- Greater and less need numbers, for example `%VLAN% >= 100`, decimals with a point. Text there blocks the output, and Rowdini names the row. If one side is empty, the comparison is not met.
+- Parts of a value work too: `/IF %Port[0,1]% == "Te"`.
 
 ### Several cases
 
@@ -252,30 +259,33 @@ For more than two cases, put another decision into the `/ELSE` branch. Every `/I
 
 ```mermaid
 flowchart TD
-  A{Device is a fax?} -- yes --> B[No phone needed]
-  A -- no --> C{Device is a softphone?}
-  C -- yes --> D[Assign a licence]
-  C -- no --> E[Create a phone]
+  A{Port is unused?} -- yes --> B[Shut it down]
+  A -- no --> C{Port is a trunk?}
+  C -- yes --> D[Let all VLANs through]
+  C -- no --> E[Assign one VLAN]
 ```
 
-<!-- example: Number=492214710101 Device=Softphone -->
+<!-- example: Port=Gi1/0/4 Mode=Trunk VLAN= -->
 
 ```text
-/IF %Device% == "Fax"
-# %Number% needs no phone
+interface %Port%
+/IF %Mode% == "Unused"
+ shutdown
 /ELSE
-    /IF %Device% == "Softphone"
-ADD LICENSE number="%Number%"
+    /IF %Mode% == "Trunk"
+ switchport mode trunk
     /ELSE
-ADD PHONE number="%Number%" type="%Device%"
+ switchport mode access
+ switchport access vlan %VLAN%
     /FI
 /FI
 ```
 
-For the number 492214710101 with a softphone, the result is:
+For the trunk port Gi1/0/4, the result is:
 
 ```text
-ADD LICENSE number="492214710101"
+interface Gi1/0/4
+ switchport mode trunk
 ```
 
 You may indent the commands to make them easier to read. Indentation in the text, however, appears in the output.
@@ -284,20 +294,24 @@ You may indent the commands to make them easier to read. Indentation in the text
 
 Join several comparisons with `AND` or `OR`, in capital letters:
 
-<!-- example: Number=492214710100 Site=North Group=1 -->
+<!-- example: Port=Gi1/0/2 Mode=Access VLAN=20 -->
 
 ```text
-/IF (%Site% == "North" OR %Site% == "South") AND %Group% > 0
-ADD MANAGER number="%Number%"
+interface %Port%
+/IF (%VLAN% == "10" OR %VLAN% == "20") AND %Mode% == "Access"
+ spanning-tree portfast
 /FI
 ```
 
+For the access port Gi1/0/2 in VLAN 20, the result is:
+
 ```text
-ADD MANAGER number="492214710100"
+interface Gi1/0/2
+ spanning-tree portfast
 ```
 
 - If you use `AND` and `OR` together, parentheses are required. If they are missing, the editor underlines the line.
-- Write every comparison in full: `%Device% == "Fax" OR %Device% == "Softphone"`, not `%Device% == "Fax" OR "Softphone"`.
+- Write every comparison in full: `%VLAN% == "10" OR %VLAN% == "20"`, not `%VLAN% == "10" OR "20"`.
 - If a text contains the word `AND` or `OR` itself, put it in quotation marks.
 - Rowdini checks from left to right and stops as soon as the result is certain.
 
@@ -373,3 +387,32 @@ Only this help needs an internet connection. **File ▾ → About Rowdini …** 
 On a Mac, use the Command key instead of Ctrl.
 
 Is something missing or wrong? Open an [issue on GitHub](https://github.com/apramhaas/Rowdini/issues).
+
+## More ideas
+
+The switches are only one example. Rowdini fits wherever a list has to become many texts of the same structure. Three suggestions:
+
+**DHCP and DNS from a device list.** You keep a table with host name, MAC and IP address. In one go it becomes the reservations for the DHCP server and the matching DNS records. Typing errors in addresses and IPs assigned twice show up before they cause trouble in the network.
+
+```text
+host %Hostname% { hardware ethernet %MAC%; fixed-address %IP%; }
+```
+
+**User accounts with PowerShell.** The HR department sends a list of new colleagues. Rowdini turns it into a script that creates all accounts and assigns the right groups for each department, as a separate file per site if you like.
+
+```text
+New-ADUser -Name "%FirstName% %LastName%" -SamAccountName "%Login%" -Department "%Department%"
+```
+
+**Subscribers of a phone system.** A table with number, name, phone and class of service (COS) is enough to create all subscribers in one go. Each of them is assigned a phone and permissions. Only those with a pickup group in the table are added to one. The commands here are pseudocode, replace them with those of your system.
+
+```text
+ADD USER number="%Number%" name="%Name%"
+ASSIGN PHONE number="%Number%" mac="%MAC%"
+ASSIGN COS number="%Number%" cos="%COS%"
+/IF %PickupGroup% != ""
+ADD PICKUP number="%Number%" group="%PickupGroup%"
+/FI
+```
+
+And which list do you keep that you turn into commands, configurations or texts by hand, again and again?

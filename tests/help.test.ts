@@ -47,8 +47,8 @@ test.each(LANGUAGES)('the examples of the help page (%s) give the results shown'
     expect(analyse(template, Object.keys(values)).problems).toEqual([]);
     expect(render(template, values)).toBe(result);
   }
-  const slices = [...text.matchAll(/^\| `(%\w+\[.+\]%)` \| `(\d+)` \|/gm)];
+  const slices = [...text.matchAll(/^\| `(%\w+\[.+\]%)` \| `([^`]+)` \|/gm)];
   expect(slices).toHaveLength(4);
   for (const [, template, result] of slices)
-    expect(render(template, { [template.slice(1, template.indexOf('['))]: '492214710100' })).toBe(result);
+    expect(render(template, { [template.slice(1, template.indexOf('['))]: 'Gi1/0/24' })).toBe(result);
 });

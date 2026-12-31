@@ -15,7 +15,7 @@ English and German. ([Deutsche Kurzfassung](README.de.md))
 - Named rule sets that do not depend on a table: bind one or more to a column, reuse them in other projects, import and
   export them one by one or together
 - Template editor with syntax highlighting, completion and live preview
-- Variables, substrings and conditions: `%Name%`, `%Number[$-2,$]%`, `/IF … /ELSE … /FI`
+- Variables, substrings and conditions: `%Name%`, `%Port[6,$]%`, `/IF … /ELSE … /FI`
   with `AND`, `OR` and parentheses
 - Several output files per project, optionally split by a column, with selectable encoding and line ending
 - CSV import and export, also by dropping a file on the window, reusable snippets
@@ -34,7 +34,7 @@ To run it yourself with [Node.js](https://nodejs.org) 22.12 or newer:
 `npm run build` writes the whole program to a single file, `dist/index.html`, that also works without a server and
 without internet access. **File ▾ → About Rowdini …** shows the version, author, license and repository address.
 
-New here? Follow the [tutorial](examples/en/Tutorial.md). It comes with a small table, rules and templates. The
+New here? Follow the [tutorial](examples/en/Tutorial.md). It turns a port list into switch configurations and comes with a small table, rules and templates. The
 [help page](docs/en/Help.md) explains the concept, the rules and the template language. The question mark in the program opens it.
 
 ## Browsers

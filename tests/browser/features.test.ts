@@ -59,7 +59,10 @@ inBrowsers((page) => {
   });
 
   describe('light and dark mode', () => {
-    /** Brightness of the page, and whether the table follows it. Its colors depend on the attribute, which is set after the property. */
+    /**
+     * Brightness of the page, and whether the table follows it. The table's colors depend on its
+     * attribute, which it sets some milliseconds after its property has changed.
+     */
     const look = () => page().driver.executeScript<[string, string]>(`
       const channels = getComputedStyle(document.body).backgroundColor.match(/[\\d.]+/g).map(Number);
       return [channels[0] > 128 ? 'light' : 'dark', document.querySelector('revo-grid').getAttribute('theme')]`);
