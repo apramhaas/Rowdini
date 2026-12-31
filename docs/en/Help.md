@@ -15,7 +15,7 @@ This page explains how Rowdini is built up and how its parts work together. If y
 - [Import and export](#import-and-export)
 - [Using it without internet access](#using-it-without-internet-access)
 - [Keyboard shortcuts](#keyboard-shortcuts)
-- [Appendix: More ideas](#appendix-more-ideas)
+- [More ideas](#more-ideas)
 
 ## The concept
 
@@ -387,7 +387,7 @@ On a Mac, use the Command key instead of Ctrl.
 
 Is something missing or wrong? Open an [issue on GitHub](https://github.com/apramhaas/Rowdini/issues).
 
-## Appendix: More ideas
+## More ideas
 
 The switches are only one example. Rowdini fits wherever a list has to become many texts of the same structure. Two suggestions:
 

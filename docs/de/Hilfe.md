@@ -15,7 +15,7 @@ Diese Seite erklärt, wie Rowdini aufgebaut ist und wie die Teile zusammenspiele
 - [Import und Export](#import-und-export)
 - [Ohne Internet verwenden](#ohne-internet-verwenden)
 - [Tastenkürzel](#tastenkürzel)
-- [Anhang: Weitere Ideen](#anhang-weitere-ideen)
+- [Weitere Ideen](#weitere-ideen)
 
 ## Das Konzept
 
@@ -387,7 +387,7 @@ Auf dem Mac nimmst du die Befehlstaste statt Strg.
 
 Fehlt etwas, oder stimmt etwas nicht? Schreib ein [Issue auf GitHub](https://github.com/apramhaas/Rowdini/issues).
 
-## Anhang: Weitere Ideen
+## Weitere Ideen
 
 Die Switches sind nur ein Beispiel. Rowdini passt überall dort, wo aus einer Liste viele gleich aufgebaute Texte werden sollen. Zwei Anregungen:
 
