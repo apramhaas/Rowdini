@@ -91,7 +91,7 @@ The table works much like Excel.
 
 | Task | How to do it |
 | --- | --- |
-| Change a cell | Select it and type. **Enter**, **Tab** or a click elsewhere keeps the value, **Esc** discards it. |
+| Change a cell | Select it and type to replace the content. **F2** edits it, with the cursor at the end. **Enter**, **Tab** or a click elsewhere keeps the value, **Esc** discards it. |
 | Copy from Excel | Copy the range in Excel, select the target cell, press **Ctrl+V**. Missing rows and columns are created. If the table has no rows yet, **Ctrl+V** is enough. |
 | Add a row or column | Icons in the toolbar |
 | Insert or delete rows | Right-click the row, also for several selected rows |
@@ -367,6 +367,7 @@ Only this help needs an internet connection. **File ▾ → About Rowdini …** 
 | Ctrl+Z, Ctrl+Y | Undo, redo |
 | Ctrl+F | Find in the table |
 | Ctrl+H | Replace in the table |
+| F2 | Edit the selected cell |
 | F8 | Next problem |
 
 On a Mac, use the Command key instead of Ctrl.
