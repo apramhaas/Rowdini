@@ -101,24 +101,27 @@ export class Page {
       (rows[cell.dataset.rgrow] ??= [])[cell.dataset.rgcol] = cell.textContent;
     }
     return rows;`);
-  async clickCell(row: number, column: number) {
+  /** Clicks a cell or a row number, again if the table is still being drawn. */
+  private async clickInTable(row: number, column: number, rowNumber: boolean) {
     const css = `.rgCell[data-rgrow="${row}"][data-rgcol="${column}"]`;
     await this.driver.wait(async () => {
       const cell = await this.driver.executeScript<WebElement | null>(
-        'return [...document.querySelectorAll(arguments[0])].find((e) => !e.closest(".rowHeaders")) ?? null', css);
+        'return [...document.querySelectorAll(arguments[0])].find((e) => !!e.closest(".rowHeaders") === arguments[1]) ?? null', css, rowNumber);
       try {
         await cell?.click();
         return !!cell;
       } catch (problem) {
-        // The table is still being drawn.
         if (problem instanceof error.ElementNotInteractableError || problem instanceof error.StaleElementReferenceError) return false;
         throw problem;
       }
-    }, WAIT, `Cell ${row}, ${column}`);
+    }, WAIT, rowNumber ? `Row number ${row}` : `Cell ${row}, ${column}`);
+  }
+  async clickCell(row: number, column: number) {
+    await this.clickInTable(row, column, false);
     await this.selected([column, row, column, row]);
   }
   async clickRowNumber(row: number) {
-    await (await this.find(`.rowHeaders .rgCell[data-rgrow="${row}"]`)).click();
+    await this.clickInTable(row, 0, true);
     await this.selected([0, row, (await this.headings()).length - 1, row]);
   }
   /**

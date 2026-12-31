@@ -120,7 +120,7 @@ export const RULE_TYPES: Record<string, RuleType> = {
   },
   format: {
     label: 'Format',
-    defaults: { format: 'e164', plus: 'forbidden' },
+    defaults: { format: 'ipv4', plus: 'forbidden' },
     describe: (rule) => {
       const format = tr(FORMATS[rule.format ?? 'e164'].label);
       if (rule.format !== 'e164' || rule.plus === 'optional') return tr('Muss {format} sein', { format });
