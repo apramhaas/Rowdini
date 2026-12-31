@@ -50,10 +50,10 @@ test.each(SETS)('the tutorial files in examples/$folder match the tutorial', (se
   expect(result.files[1].text).toMatchSnapshot();
 });
 
-test.each(SETS)('the tutorial in examples/$folder offers each of its files as a download', ({ folder }) => {
+test.each(SETS)('the tutorial in examples/$folder links each of its files', ({ folder }) => {
   const links = [...readFileSync(`examples/${folder}/Tutorial.md`, 'utf8').matchAll(/\[`([^`]+)`\]\(([^)]+)\)/g)];
   const files = readdirSync(`examples/${folder}`).filter((name) => name !== 'Tutorial.md');
   expect(links.map(([, name]) => name).sort()).toEqual(files.sort());
-  for (const [, name, url] of links)
-    expect(url).toBe(`https://apramhaas.github.io/Rowdini/examples/download.html?${folder}/${name}`);
+  // Relative links open the file on GitHub.
+  for (const [, name, url] of links) expect(url).toBe(name);
 });

@@ -6,12 +6,12 @@ Names and addresses are made up. The commands follow the notation of Cisco IOS a
 
 | File | Content |
 | --- | --- |
-| [`Table.csv`](https://apramhaas.github.io/Rowdini/examples/download.html?en/Table.csv) | Table with deliberate errors |
-| [`Rules.rowdini-rules.json`](https://apramhaas.github.io/Rowdini/examples/download.html?en/Rules.rowdini-rules.json) | Six rule sets |
-| [`Snippets.rowdini-snippets.json`](https://apramhaas.github.io/Rowdini/examples/download.html?en/Snippets.rowdini-snippets.json) | Four templates |
-| [`Finished.rowdini.json`](https://apramhaas.github.io/Rowdini/examples/download.html?en/Finished.rowdini.json) | The finished project to compare with |
+| [`Table.csv`](Table.csv) | Table with deliberate errors |
+| [`Rules.rowdini-rules.json`](Rules.rowdini-rules.json) | Six rule sets |
+| [`Snippets.rowdini-snippets.json`](Snippets.rowdini-snippets.json) | Four templates |
+| [`Finished.rowdini.json`](Finished.rowdini.json) | The finished project to compare with |
 
-Click a file to download it.
+Click a file to open it on GitHub. The icon **Download raw file** there downloads it.
 
 If you only want to have a look, open `Finished.rowdini.json` with **File ▾ → Open project …**.
 

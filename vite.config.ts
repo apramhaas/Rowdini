@@ -1,5 +1,4 @@
 import { execSync } from 'node:child_process';
-import { globSync, readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
@@ -38,27 +37,11 @@ const embedLicenses: Plugin = {
   },
 };
 
-/** Publishes the tutorial files next to the program, so that the tutorial can offer them as downloads. */
-const tutorialFiles: Plugin = {
-  name: 'tutorial-files',
-  apply: 'build',
-  enforce: 'post',
-  generateBundle: {
-    // After the plugin that expects only one HTML file.
-    order: 'post',
-    handler() {
-      for (const path of globSync('examples/{download.html,*/*.{csv,json}}'))
-        this.emitFile({ type: 'asset', fileName: path.replaceAll('\\', '/'), source: readFileSync(path) });
-    },
-  },
-};
-
 export default defineConfig({
   plugins: [
     react(),
     viteSingleFile(),
     embedLicenses,
-    tutorialFiles,
     { name: 'app-name', transformIndexHtml: (html) => html.replaceAll('%APP_NAME%', APP_NAME) },
   ],
   define: {
