@@ -203,6 +203,35 @@ export function Grid(props: Props) {
       editor.closest('revogr-overlay-selection')?.dispatchEvent(new CustomEvent('canceledit'));
     });
 
+    // F2 edits the active cell with the text cursor at the end, as in Excel. RevoGrid reports keys for the whole
+    // page, because the page itself may have the focus while a cell is active, for example after Escape.
+    const cursorToEnd = (input: HTMLInputElement) => {
+      input.setSelectionRange(input.value.length, input.value.length);
+      input.scrollLeft = input.scrollWidth;
+    };
+    let editingByF2 = false;
+    on('beforekeydown', (event) => {
+      const { original, focus, edit } = event.detail as { original: KeyboardEvent; focus: { x: number; y: number } | null; edit: unknown };
+      if (original.key !== 'F2' || original.ctrlKey || original.metaKey || original.altKey || original.shiftKey || !focus) return;
+      const target = original.target as Element;
+      if (edit) {
+        if (target instanceof HTMLInputElement && target.closest('revogr-edit')) cursorToEnd(target);
+      } else if (!target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], dialog')) {
+        const { rows: shown, columns: all } = latest.current;
+        const val = shown[focus.y]?.cells[all[focus.x]?.id] ?? '';
+        editingByF2 = true;
+        // With the present value, so that keys pressed before the editor is open are added to it.
+        event.target!.dispatchEvent(new CustomEvent('setedit', { bubbles: true, cancelable: true, detail: { val } }));
+      } else return;
+      original.preventDefault();
+    });
+    dom.addEventListener('focusin', (event) => {
+      const input = event.target as Element;
+      if (!editingByF2 || !(input instanceof HTMLInputElement) || !input.closest('revogr-edit')) return;
+      editingByF2 = false;
+      cursorToEnd(input);
+    });
+
     const position = (target: EventTarget | null) => {
       const cell = (target as Element | null)?.closest<HTMLElement>('.rgCell, .rgHeaderCell');
       if (!cell) return null;

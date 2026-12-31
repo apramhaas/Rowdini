@@ -125,6 +125,66 @@ inBrowsers((page) => {
     });
   });
 
+  describe('F2', () => {
+    /** The value and the text cursor of the open cell editor. */
+    const editor = () => page().driver.executeScript<unknown[] | null>(`
+      const input = document.activeElement;
+      return input.closest('revogr-edit') ? [input.value, input.selectionStart, input.selectionEnd] : null`);
+    const expectEditor = async (expected: unknown[] | null) => expect(await page().settled(editor, expected)).toEqual(expected);
+
+    test('edits the active cell with the cursor at the end', async () => {
+      const p = page();
+      await p.importText('Name;Ort\nAnna;Wien\nBert;Graz\n');
+      await p.clickCell(1, 1);
+      await p.type(Key.F2);
+      await expectEditor(['Graz', 4, 4]);
+      await p.type(' West', Key.HOME);
+      await expectEditor(['Graz West', 0, 0]);
+      await p.type(Key.F2);
+      await expectEditor(['Graz West', 9, 9]);
+      await p.type(Key.ENTER);
+      await shows([['Anna', 'Wien'], ['Bert', 'Graz West']]);
+    });
+
+    test('works again after Escape, and in an empty cell', async () => {
+      const p = page();
+      await p.importText('Name;Ort\nAnna;\n');
+      await p.clickCell(0, 0);
+      await p.type(Key.F2);
+      await expectEditor(['Anna', 4, 4]);
+      await p.type('x', Key.ESCAPE);
+      await expectEditor(null);
+      await p.type(Key.F2);
+      await expectEditor(['Anna', 4, 4]);
+      await p.type(Key.ESCAPE);
+      await p.clickCell(0, 1);
+      await p.type(Key.F2);
+      await expectEditor(['', 0, 0]);
+      await p.type('Wien', Key.ENTER);
+      await shows([['Anna', 'Wien']]);
+    });
+
+    test('keeps keys pressed before the editor is open', async () => {
+      const p = page();
+      await p.importText('Name\nAnna\n');
+      await p.clickCell(0, 0);
+      await p.driver.executeScript(`
+        for (const key of ['F2', 'b', 'e'])
+          document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, composed: true }))`);
+      await expectEditor(['Annabe', 6, 6]);
+    });
+
+    test('does nothing to the table in the template editor', async () => {
+      const p = page();
+      await p.importText('Name\nAnna\n');
+      await p.clickCell(0, 0);
+      await p.writeTemplate('user');
+      await p.type(Key.F2, 'x');
+      expect(await p.settled(p.template, 'userx')).toBe('userx');
+      expect(await p.has('revogr-edit input')).toBe(false);
+    });
+  });
+
   describe('find and replace', () => {
     const TABLE = 'Name;Ort\nAnna;Wien\nBert;Graz\nHanna;Wien\n';
     const status = () => page().find('.search-status').then((e) => e.getText());
