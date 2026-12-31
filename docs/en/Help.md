@@ -159,7 +159,7 @@ A change to a rule set applies to all columns it is bound to.
 | **Value range** | A number between minimum and maximum |
 | **Allowed values** | Only values from your list |
 | **Unique** | Every value may occur only once in the column. |
-| **Format** | E.164 number, IPv4 address, host name or MAC address |
+| **Format** | IPv4 address, MAC address, host name or E.164 number |
 | **Pattern** | The whole value must match a regular expression, for example `Port\d{2}`. |
 
 Only **Required** objects to empty cells. Spaces at the start or end of a cell are always reported, even without a rule.

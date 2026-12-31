@@ -159,7 +159,7 @@ Eine Änderung an einem Regelsatz gilt für alle Spalten, an die er gebunden ist
 | **Wertebereich** | Zahl zwischen Minimum und Maximum |
 | **Erlaubte Werte** | Nur Werte aus deiner Liste |
 | **Eindeutig** | Jeder Wert darf in der Spalte nur einmal vorkommen. |
-| **Format** | E.164-Rufnummer, IPv4-Adresse, Hostname oder MAC-Adresse |
+| **Format** | IPv4-Adresse, MAC-Adresse, Hostname oder E.164-Rufnummer |
 | **Muster** | Der ganze Wert muss zu einem regulären Ausdruck passen, zum Beispiel `Port\d{2}`. |
 
 Leere Zellen beanstandet nur **Pflichtfeld**. Leerzeichen am Anfang oder Ende einer Zelle meldet Rowdini immer, auch ohne Regel.
