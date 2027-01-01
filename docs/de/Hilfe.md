@@ -411,8 +411,6 @@ ADD USER number="%Rufnummer%" name="%Name%"
 ASSIGN PHONE number="%Rufnummer%" mac="%MAC%"
 ASSIGN COS number="%Rufnummer%" cos="%COS%"
 /IF %PickupGruppe% != ""
-ADD PICKUP number="%Rufnummer%" group="%PickupGruppe%"
+ASSIGN PICKUP number="%Rufnummer%" group="%PickupGruppe%"
 /FI
 ```
-
-Und welche Liste pflegst du, aus der du immer wieder von Hand Befehle, Konfigurationen oder Texte baust?

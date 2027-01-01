@@ -411,8 +411,6 @@ ADD USER number="%Number%" name="%Name%"
 ASSIGN PHONE number="%Number%" mac="%MAC%"
 ASSIGN COS number="%Number%" cos="%COS%"
 /IF %PickupGroup% != ""
-ADD PICKUP number="%Number%" group="%PickupGroup%"
+ASSIGN PICKUP number="%Number%" group="%PickupGroup%"
 /FI
 ```
-
-And which list do you keep that you turn into commands, configurations or texts by hand, again and again?
